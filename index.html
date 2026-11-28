@@ -51,7 +51,7 @@ import {getFirestore,collection,query,where,onSnapshot,addDoc,updateDoc,deleteDo
 const CFG={apiKey:"AIzaSyAWIQAX0Wm9BxgL_kXmPLD31yJLw2RubBA",authDomain:"connecthub-60473.firebaseapp.com",projectId:"connecthub-60473",storageBucket:"connecthub-60473.firebasestorage.app",messagingSenderId:"1033379190054",appId:"1:1033379190054:web:344bf209d3de3a8a7a5de7"};
 const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app),gp=new GoogleAuthProvider();
 
-let user=null,userPlan="free",memories=[],vhsTapes=[],tab="dashboard",showSplash=true,timelineFilter="all",shareId="",sharePrivacy="Friends Only",rewindIdx=0,rewindTimer=null,editing=null,msg="",err="",vhsMode=false,drawerOpen=false;
+let user=null,userPlan="free",memories=[],vhsTapes=[],firestoreError="",tab="dashboard",showSplash=true,timelineFilter="all",shareId="",sharePrivacy="Friends Only",rewindIdx=0,rewindTimer=null,editing=null,msg="",err="",vhsMode=false,drawerOpen=false;
 let usbStream=null,vhsRecorder=null,vhsChunks=[],isRecording=false;
 let form={title:"",place:"",lat:"",lng:"",dateTime:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16),weather:"Sunny",temp:"",companions:"",story:"",photo:"",color:"#00F0FF",scene:"",favorite:false};
 const SCENES=[{n:"Sunset Drive",g:"linear-gradient(135deg,#FF1E8A,#FFB800)"},{n:"City Night",g:"linear-gradient(135deg,#121313,#00F0FF)"},{n:"Beach Day",g:"linear-gradient(135deg,#00F0FF,#00FF88)"},{n:"Cozy Night",g:"linear-gradient(135deg,#6A2BFF,#FF1E8A)"}];
@@ -85,7 +85,7 @@ function render(){
   let body="";
   if(tab=="dashboard"){
     let pinned=memories.filter(m=>m.lat&&m.lng);
-    body='<div class="card"><p class="small" style="color:#00F0FF;font-weight:900;letter-spacing:.15em;margin:0">PERSONAL VAULT</p><h2 style="margin:6px 0">Every place, <span style="color:#FF1E8A">a moment kept.</span></h2><div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0"><span class="pill active">'+memories.length+' memories</span><span class="pill pink active">'+pinned.length+' pinned</span></div><div id="map"></div><p class="muted small">Tap a pin to read it. Tap the map to drop a new pin.</p><button class="btn btn-blue" onclick="openPin()">+ Drop Memory Pin</button></div><div class="card"><h3 style="margin:0">Your Memories</h3><input id="q" placeholder="Search place, activity, people..." oninput="renderList()"><div id="list"></div></div>';
+    body=(firestoreError?'<div class="card" style="border-color:#FF1E8A"><b style="color:#FF1E8A">Firestore blocked: </b><p class="small muted" style="margin:6px 0">'+esc(firestoreError)+'</p><p class="small">Fix: Firebase > Firestore > Rules > paste the test rules > Publish, then reload.</p></div>':"")+'<div class="card"><p class="small" style="color:#00F0FF;font-weight:900;letter-spacing:.15em;margin:0">PERSONAL VAULT</p><h2 style="margin:6px 0">Every place, <span style="color:#FF1E8A">a moment kept.</span></h2><div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0"><span class="pill active">'+memories.length+' memories</span><span class="pill pink active">'+pinned.length+' pinned</span></div><div id="map"></div><p class="muted small">Tap a pin to read it. Tap the map to drop a new pin.</p><button class="btn btn-blue" onclick="openPin()">+ Drop Memory Pin</button></div><div class="card"><h3 style="margin:0">Your Memories</h3><input id="q" placeholder="Search place, activity, people..." oninput="renderList()"><div id="list"></div></div>';
   }
   if(tab=="timeline"){
     let list=memories.filter(m=>timelineFilter=="all"||(timelineFilter=="photos"&&m.photo)||(timelineFilter=="fav"&&m.favorite));
@@ -230,11 +230,11 @@ window.snapVhsToPin=()=>{
 onAuthStateChanged(auth,async u=>{
   user=u;userPlan="free";
   if(u){
-    try{let ps=await getDoc(doc(db,"users",u.uid));if(ps.exists()&&ps.data().plan==="pro")userPlan="pro";}catch(e){}
+    try{let ps=await getDoc(doc(db,"users",u.uid));if(ps.exists()&&ps.data().plan==="pro")userPlan="pro";}catch(e){console.log("users getDoc blocked, staying FREE",e);}
     let tq=query(collection(db,"vhsTapes"),where("userId","==",u.uid));
-    onSnapshot(tq,s=>{vhsTapes=s.docs.map(d=>({id:d.id,...d.data()}));render();});
+    onSnapshot(tq,s=>{vhsTapes=s.docs.map(d=>({id:d.id,...d.data()}));firestoreError="";render();},e=>{firestoreError="vhsTapes: "+e.message+" (code: "+(e.code||"")+")";render();});
     let q=query(collection(db,"memories"),where("userId","==",u.uid));
-    onSnapshot(q,s=>{memories=s.docs.map(d=>({id:d.id,...d.data()}));memories.sort((a,b)=>String(b.dateTime).localeCompare(String(a.dateTime)));if(!shareId&&memories[0])shareId=memories[0].id;render()},e=>{err=e.message;render()});
+    onSnapshot(q,s=>{memories=s.docs.map(d=>({id:d.id,...d.data()}));memories.sort((a,b)=>String(b.dateTime).localeCompare(String(a.dateTime)));if(!shareId&&memories[0])shareId=memories[0].id;firestoreError="";render()},e=>{firestoreError="memories: "+e.message+" (code: "+(e.code||"")+")";render();});
   } else render();
 });
 render();
