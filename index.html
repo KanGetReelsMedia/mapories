@@ -45,13 +45,12 @@ label{font-size:11px;font-weight:800;color:#A0A6A8;text-transform:uppercase}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signInWithPopup,signInWithRedirect,getRedirectResult,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,query,where,onSnapshot,addDoc,updateDoc,deleteDoc,doc,serverTimestamp,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
 const CFG={apiKey:"AIzaSyAWIQAX0Wm9BxgL_kXmPLD31yJLw2RubBA",authDomain:"connecthub-60473.firebaseapp.com",projectId:"connecthub-60473",storageBucket:"connecthub-60473.firebasestorage.app",messagingSenderId:"1033379190054",appId:"1:1033379190054:web:344bf209d3de3a8a7a5de7"};
 const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app),gp=new GoogleAuthProvider();
-
 let user=null,userPlan="free",memories=[],vhsTapes=[],firestoreError="",tab="dashboard",showSplash=true,timelineFilter="all",shareId="",sharePrivacy="Friends Only",rewindIdx=0,rewindTimer=null,editing=null,msg="",err="",vhsMode=false,drawerOpen=false;
+let authMode="signin";
 let usbStream=null,vhsRecorder=null,vhsChunks=[],isRecording=false;
 let form={title:"",place:"",lat:"",lng:"",dateTime:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16),weather:"Sunny",temp:"",companions:"",story:"",photo:"",color:"#00F0FF",scene:"",favorite:false};
 const SCENES=[{n:"Sunset Drive",g:"linear-gradient(135deg,#FF1E8A,#FFB800)"},{n:"City Night",g:"linear-gradient(135deg,#121313,#00F0FF)"},{n:"Beach Day",g:"linear-gradient(135deg,#00F0FF,#00FF88)"},{n:"Cozy Night",g:"linear-gradient(135deg,#6A2BFF,#FF1E8A)"}];
@@ -59,13 +58,11 @@ const COLORS=["#00F0FF","#FF1E8A","#FFB800","#00FF88","#FFFFFF"];
 const el=document.getElementById("app");
 function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function fmt(d){try{return new Date(d).toLocaleDateString(undefined,{weekday:"short",month:"long",day:"numeric",year:"numeric"})}catch(e){return d||""}}
-
 function cardHTML(m){
   return '<article class="mem"><div style="padding:12px"><div style="display:flex;justify-content:space-between"><b>'+esc(m.title)+'</b><button onclick="toggleFav(\''+m.id+'\')" style="background:none;border:none;font-size:20px;cursor:pointer">'+(m.favorite?"★":"☆")+'</button></div><p style="color:#FF1E8A;font-weight:800;margin:4px 0;font-size:13px">'+esc(m.place)+'</p><p class="muted small" style="margin:0">'+fmt(m.dateTime)+' - '+esc(m.weather||"")+'</p>'+(m.companions?'<p class="small" style="color:#00F0FF">With '+esc(m.companions)+'</p>':"")+(m.story?'<p class="small">'+esc(m.story)+'</p>':"")+'<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="pill" onclick="viewPin(\''+m.id+'\')">View</button><button class="pill" onclick="editPin(\''+m.id+'\')">Edit</button><button class="pill pink" onclick="delPin(\''+m.id+'\')">Delete</button><button class="pill" onclick="sharePin(\''+m.id+'\')">Share</button></div></div></article>';
 }
 function drawerHTML(){
   const freeItems=[["dashboard","Dashboard","⌂"],["timeline","Timeline","◷"],["rewind","Rewind","◀"],["share","Share","↗"]];
-  const proItems=[["digitize","Digitize VHS","▣"]];
   const miscItems=[["about","About","ⓘ"],["login","Account","◉"]];
   const isPro=(userPlan==="pro");
   const btn=(i)=>'<button class="drawer-item '+(tab==i[0]?"active":"")+'" onclick="drawerGo(\''+i[0]+'\')"><span>'+i[1]+'</span><span>'+i[2]+'</span></button>';
@@ -76,11 +73,10 @@ function drawerHTML(){
   +'<p class="small muted" style="margin:10px 2px">MORE</p>'+miscItems.map(btn).join("")
   +'<button class="btn btn-blue" style="margin-top:10px" onclick="drawerDropPin()">+ Drop Memory Pin</button><p class="muted small center" style="margin-top:14px">'+esc(user?user.email:"")+' - Plan: '+(isPro?"PRO":"FREE")+'</p></aside>';
 }
-
 function render(){
   if(showSplash){el.innerHTML='<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center"><div style="font-size:48px;font-weight:900">Map<span style="color:#FF1E8A">ories</span></div><p style="color:#00F0FF;font-weight:800">Pin Your Moments in Time</p><p class="muted small">Private memory vault - not a public feed.</p><button class="btn btn-pink" style="margin-top:22px" onclick="goSplash()">Get Started</button></div>';return}
   if(!user){
-    el.innerHTML='<header><div style="display:flex;gap:9px;align-items:center"><div class="emblem"><b>◉</b></div><div><div style="font-size:19px;font-weight:900">Map<span style="color:#FF1E8A">ories</span></div><div style="font-size:10px;color:#00F0FF;font-weight:800;letter-spacing:.12em">PIN YOUR MOMENTS</div></div></div></header><main><div class="card"><h2 style="margin:0">Sign In</h2><p class="muted small">Sign in to your private vault. Your pins and tapes are separated by account.</p><div style="background:#121313;border:2px solid #080909;border-radius:12px;padding:10px;font-size:12px;color:#A0A6A8">Project: connecthub-60473<br><span class="small">If sign-in fails, the line below will say exactly why.</span></div><button class="btn" style="background:#fff;color:#121313;margin-top:12px" onclick="google()">Continue with Google</button><div class="center muted small" style="margin:12px 0">- or with email -</div><label style="display:block;margin-top:10px">Email</label><input id="em" placeholder="you@example.com" autocomplete="email"><label style="display:block;margin-top:10px">Password</label><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><div id="authStatus" style="margin-top:10px;font-size:13px;font-weight:800;color:#00F0FF;min-height:18px">'+esc(err)+'</div><button class="btn btn-pink" style="margin-top:14px" onclick="doAuth()">Sign In</button><p class="muted small center" style="margin-top:12px">No account yet? Create one in Firebase Console &gt; Authentication &gt; Users &gt; Add user, then sign in here.</p></div></main>';return;
+    el.innerHTML='<header><div style="display:flex;gap:9px;align-items:center"><div class="emblem"><b>◉</b></div><div><div style="font-size:19px;font-weight:900">Map<span style="color:#FF1E8A">ories</span></div><div style="font-size:10px;color:#00F0FF;font-weight:800;letter-spacing:.12em">PIN YOUR MOMENTS</div></div></div></header><main><div class="card"><h2 style="margin:0">'+(authMode==="signup"?"Create Account":"Sign In")+'</h2><p class="muted small">Sign in to your private vault. Your pins and tapes are separated by account.</p><div style="display:flex;gap:8px;margin:12px 0"><button class="pill '+(authMode==="signin"?"active":"")+'" style="flex:1;text-align:center" onclick="setAuthMode(\'signin\')">Sign In</button><button class="pill pink '+(authMode==="signup"?"active":"")+'" style="flex:1;text-align:center" onclick="setAuthMode(\'signup\')">Create Account</button></div><div style="background:#121313;border:2px solid #080909;border-radius:12px;padding:10px;font-size:12px;color:#A0A6A8">Project: connecthub-60473<br><span class="small">'+(authMode==="signup"?"New here? Enter an email + a password you will remember. We create your vault automatically - no Firebase Console needed.":"Returning? Enter the email + password you created.")+'</span></div><button class="btn" style="background:#fff;color:#121313;margin-top:12px" onclick="google()">Continue with Google</button><div class="center muted small" style="margin:12px 0">- or with email -</div><label style="display:block;margin-top:10px">Email</label><input id="em" placeholder="you@example.com" autocomplete="email"><label style="display:block;margin-top:10px">Password</label><input id="pw" type="password" placeholder="Password (6+ characters)" autocomplete="'+(authMode==="signup"?"new-password":"current-password")+'"><div id="authStatus" style="margin-top:10px;font-size:13px;font-weight:800;color:#00F0FF;min-height:18px">'+esc(err)+'</div><button class="btn btn-pink" style="margin-top:14px" onclick="doAuth()">'+(authMode==="signup"?"Create Account":"Sign In")+'</button>'+(authMode==="signin"?'<button class="btn btn-dark" style="margin-top:8px" onclick="forgotPassword()">Forgot password? Send reset email</button>':'<p class="muted small center" style="margin-top:10px">Already have an account? Tap Sign In above.</p>')+'<p class="muted small center" style="margin-top:12px">No Firebase Console needed. Your account is created here, in the app.</p></div></main>';return;
   }
   let body="";
   if(tab=="dashboard"){
@@ -122,9 +118,15 @@ function renderList(){let q=(document.getElementById("q")?.value||"").toLowerCas
 let map=null;
 function initMap(){let d=document.getElementById("map");if(!d||map)return;map=L.map(d,{center:[41.12,-87.86],zoom:11});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map);map.on("click",e=>openPin(e.latlng.lat.toFixed(5),e.latlng.lng.toFixed(5)));drawPins();setTimeout(()=>map.invalidateSize(),200)}
 function drawPins(){if(!map)return;map.eachLayer(l=>{if(l instanceof L.Marker)map.removeLayer(l)});memories.filter(m=>m.lat&&m.lng).forEach(m=>{let mk=L.marker([Number(m.lat),Number(m.lng)],{icon:L.divIcon({className:"",html:'<div style="width:22px;height:22px;border-radius:50%;background:'+(m.color||"#00F0FF")+';border:3px solid #fff"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);mk.bindTooltip(m.place+" - "+m.title);mk.on("click",e=>{L.DomEvent.stopPropagation(e);viewPin(m.id)})});let p=memories.filter(m=>m.lat&&m.lng);if(p.length){try{map.fitBounds(L.latLngBounds(p.map(m=>[Number(m.lat),Number(m.lng)])),{padding:[30,30],maxZoom:13})}catch(e){}}}
-
-function friendlyAuthError(e){let c=e.code||"";if(c.includes("user-not-found")||c.includes("wrong-password")||c.includes("invalid-credential"))return "Wrong email or password. That account does not exist or the password is wrong.";if(c.includes("invalid-email"))return "That email does not look valid.";if(c.includes("too-many-requests"))return "Too many tries. Wait a few minutes.";if(c.includes("operation-not-allowed"))return "Email sign-in is OFF in Firebase Console. Go to Authentication > Sign-in method > Email/Password > Enable.";if(c.includes("network-request-failed"))return "No network / Firebase blocked. Check internet.";if(c.includes("unauthorized-domain"))return "Domain not authorized. Add this domain in Authentication > Settings > Authorized domains.";return e.message||"Sign-in failed."}
-
+function friendlyAuthError(e){let c=e.code||"";if(c.includes("email-already-in-use"))return "That email already has an account. Tap Sign In instead.";if(c.includes("weak-password"))return "Password needs to be 6+ characters.";if(c.includes("user-not-found")||c.includes("wrong-password")||c.includes("invalid-credential"))return "Wrong email or password. No account with that email? Tap Create Account above.";if(c.includes("invalid-email"))return "That email does not look valid.";if(c.includes("too-many-requests"))return "Too many tries. Wait a few minutes.";if(c.includes("operation-not-allowed"))return "Email sign-in is OFF in Firebase Console. Go to Authentication > Sign-in method > Email/Password > Enable.";if(c.includes("network-request-failed"))return "No network / Firebase blocked. Check internet.";if(c.includes("unauthorized-domain"))return "Domain not authorized. Add this domain in Authentication > Settings > Authorized domains.";if(c.includes("popup-blocked"))return "Popup was blocked. Allow popups for this site, then try Google again.";if(c.includes("popup-closed-by-user"))return "Google popup was closed. Try again.";if(c.includes("cancelled-popup-request"))return "Google popup already open. Finish that one.";return e.message||"Sign-in failed."}
+window.setAuthMode=(m)=>{authMode=m;err="";render();};
+window.forgotPassword=async()=>{
+  let em=(document.getElementById("em")?.value||"").trim();
+  let s=document.getElementById("authStatus");
+  if(!em){if(s){s.textContent="Type your email first, then tap Forgot password.";s.style.color="#FF1E8A";}return;}
+  try{await sendPasswordResetEmail(auth,em);if(s){s.textContent="Reset email sent to "+em+" - check Inbox + Spam. Then sign in with your new password.";s.style.color="#00FF88";}}
+  catch(e){if(s){s.textContent="FAILED: "+friendlyAuthError(e);s.style.color="#FF1E8A";}}
+};
 window.doAuth=async()=>{
   let statusEl=document.getElementById("authStatus");
   let btn=document.querySelector('button[onclick="doAuth()"]');
@@ -132,17 +134,22 @@ window.doAuth=async()=>{
   let em=(emEl?emEl.value:"").trim(),pw=pwEl?pwEl.value:"";
   function show(m,color){if(statusEl){statusEl.textContent=m;statusEl.style.color=color||"#00F0FF";}}
   if(!em||!pw){show("Enter email + password first.","#FF1E8A");return;}
-  if(btn){btn.disabled=true;btn.textContent="Signing in...";}
+  if(authMode==="signup"&&pw.length<6){show("Password needs to be 6+ characters.","#FF1E8A");return;}
+  let label=authMode==="signup"?"Creating account...":"Signing in...";
+  if(btn){btn.disabled=true;btn.textContent=label;}
   show("Tapped - contacting Firebase...","#00F0FF");
   let timedOut=false;
-  let timer=setTimeout(()=>{timedOut=true;if(btn){btn.disabled=false;btn.textContent="Sign In";}show("Still waiting after 12 seconds - Firebase is blocked. Open https://kangetreelsmedia.github.io/mapories/ in Chrome to test. If you are in Android Studio, do NOT load file:// - load the https URL in your WebView. Also check Firebase > Authentication > Email/Password is ON.","#FF1E8A");},12000);
-  try{await signInWithEmailAndPassword(auth,em,pw);clearTimeout(timer);if(timedOut)return;show("Signed in! Loading vault...","#00FF88");}
-  catch(e){clearTimeout(timer);if(btn){btn.disabled=false;btn.textContent="Sign In";}show("FAILED: "+friendlyAuthError(e)+" ("+(e.code||"no code")+")","#FF1E8A");console.log("AUTH ERROR",e);}
+  let timer=setTimeout(()=>{timedOut=true;if(btn){btn.disabled=false;btn.textContent=authMode==="signup"?"Create Account":"Sign In";}show("Still waiting after 12 seconds - Firebase is blocked. Open https://kangetreelsmedia.github.io/mapories/ in Chrome to test.","#FF1E8A");},12000);
+  try{
+    let cred;
+    if(authMode==="signup"){cred=await createUserWithEmailAndPassword(auth,em,pw);try{await setDoc(doc(db,"users",cred.user.uid),{email:em,plan:"free",createdAt:new Date().toISOString()},{merge:true});}catch(e){}}
+    else{cred=await signInWithEmailAndPassword(auth,em,pw);}
+    clearTimeout(timer);if(timedOut)return;show(authMode==="signup"?"Account created! Loading your vault...":"Signed in! Loading vault...","#00FF88");
+  }
+  catch(e){clearTimeout(timer);if(btn){btn.disabled=false;btn.textContent=authMode==="signup"?"Create Account":"Sign In";}show("FAILED: "+friendlyAuthError(e)+" ("+(e.code||"no code")+")","#FF1E8A");console.log("AUTH ERROR",e);}
 };
-window.google=async()=>{let s=document.getElementById("authStatus");if(s){s.textContent="Google: opening sign-in... (popups do not work inside Android WebView - use email to test)";s.style.color="#00F0FF";}try{await signInWithPopup(auth,gp)}catch(e){console.log("GOOGLE POPUP FAILED",e);try{await signInWithRedirect(auth,gp)}catch(e2){if(s){s.textContent="Google FAILED: "+friendlyAuthError(e2);s.style.color="#FF1E8A";}}}};
-getRedirectResult(auth).catch(e=>{if(e){err=friendlyAuthError(e);render();}});
+window.google=async()=>{let s=document.getElementById("authStatus");if(s){s.textContent="Google: opening sign-in popup - stay on this tab...";s.style.color="#00F0FF";}try{await signInWithPopup(auth,gp);if(s){s.textContent="Signed in! Loading vault...";s.style.color="#00FF88";}}catch(e){console.log("GOOGLE POPUP FAILED",e);if(s){s.textContent="Google FAILED: "+friendlyAuthError(e)+" ("+(e.code||"")+") - If popup was blocked, allow popups and try again, or use Create Account with email instead.";s.style.color="#FF1E8A";}}};
 window.logout=async()=>{userPlan="free";vhsTapes=[];await signOut(auth);setTab("dashboard")};
-
 window.goSplash=()=>{showSplash=false;render()};
 window.toggleVhs=()=>{vhsMode=!vhsMode;drawerOpen=false;render()};
 window.toggleDrawer=()=>{drawerOpen=!drawerOpen;render()};
@@ -167,13 +174,10 @@ function syncForm(){let ids={"f-title":"title","f-place":"place","f-lat":"lat","
 window.gps=()=>{if(!navigator.geolocation){err="Geolocation not supported.";render();return}navigator.geolocation.getCurrentPosition(p=>{form.lat=p.coords.latitude.toFixed(5);form.lng=p.coords.longitude.toFixed(5);syncForm()},()=>{err="Location denied - type coords manually.";render()})};
 window.upPhoto=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let c=document.createElement("canvas");let s=Math.min(1,1080/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);form.photo=c.toDataURL("image/jpeg",.78);syncForm()};img.src=r.result};r.readAsDataURL(f)};
 window.savePin=async()=>{syncForm();form.privacy=document.getElementById("f-priv")?.value||sharePrivacy;form.favorite=!!document.getElementById("f-fav")?.checked;if(!form.title.trim()||!form.place.trim()){err="Add title + place.";render();return}err="";try{let payload={userId:user.uid,title:form.title.trim(),place:form.place.trim(),lat:String(form.lat||""),lng:String(form.lng||""),dateTime:form.dateTime,weather:form.weather,temp:String(form.temp||""),companions:form.companions.trim(),story:form.story.trim(),photo:form.photo||"",color:form.color,scene:form.scene||"",favorite:form.favorite,privacy:form.privacy,updatedAt:new Date().toISOString()};if(editing)await updateDoc(doc(db,"memories",editing.id),payload);else await addDoc(collection(db,"memories"),{...payload,createdAt:new Date().toISOString(),serverCreatedAt:serverTimestamp()});msg=editing?"Pin updated!":"Pin saved!";closePin();setTab("dashboard")}catch(e){err=e.message;render()}};
-
 function startRewind(){stopRewind();rewindTimer=setInterval(()=>{if(memories.length){rewindIdx=(rewindIdx+1)%memories.length;render()}},4000)}
 function stopRewind(){if(rewindTimer)clearInterval(rewindTimer);rewindTimer=null}
 window.rewindNext=()=>{if(memories.length){rewindIdx=(rewindIdx+1)%memories.length;render()}};
 window.rewindPrev=()=>{if(memories.length){rewindIdx=(rewindIdx-1+memories.length)%memories.length;render()}};
-
-// --- DIGITIZE: PRO PAYWALL ---
 window.unlockPro=async()=>{if(!user)return;userPlan="pro";try{await setDoc(doc(db,"users",user.uid),{plan:"pro",email:user.email,updatedAt:new Date().toISOString()},{merge:true});}catch(e){}msg="Digitize unlocked for testing - wire Stripe / Play Billing before launch.";render();};
 window.restorePro=async()=>{if(!user)return;try{let s=await getDoc(doc(db,"users",user.uid));if(s.exists()&&s.data().plan==="pro"){userPlan="pro";msg="Purchase restored - Digitize unlocked.";}else{err="No Pro purchase found for "+user.email+". Tap Unlock Digitize to buy.";}}catch(e){err=e.message;}render();};
 window.scanUsb=async()=>{
@@ -226,7 +230,6 @@ window.snapVhsToPin=()=>{
   const c=document.createElement("canvas");const s=Math.min(1,1080/v.videoWidth);c.width=v.videoWidth*s;c.height=v.videoHeight*s;c.getContext("2d").drawImage(v,0,0,c.width,c.height);
   openPin();form.photo=c.toDataURL("image/jpeg",.82);syncForm();
 };
-
 onAuthStateChanged(auth,async u=>{
   user=u;userPlan="free";
   if(u){
