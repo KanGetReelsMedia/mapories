@@ -70,6 +70,19 @@ input:focus,select:focus,textarea:focus{
 }
 label{font-size:11px;font-weight:800;color:#A8B0B8;text-transform:uppercase;letter-spacing:.06em}
 
+/* Password Reveal */
+.pw-wrap{position:relative;margin-top:5px}
+.pw-wrap input{margin-top:0;padding-right:52px}
+.pw-toggle{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:40px;height:32px;border:none;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.18);border-radius:10px;
+  color:#fff;font-size:16px;line-height:1;
+  box-shadow:0 4px 10px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.pw-toggle.active{border-color:rgba(0,240,255,.6);box-shadow:0 0 14px rgba(0,240,255,.4)}
+
 /* 3D Glossy Buttons & Pills */
 .btn{
   border:1px solid rgba(255,255,255,.24);
@@ -166,20 +179,49 @@ label{font-size:11px;font-weight:800;color:#A8B0B8;text-transform:uppercase;lett
   color:#00F0FF;font-size:11px;text-shadow:0 0 8px #00F0FF;
 }
 .leaflet-tile-pane{filter:invert(90%) hue-rotate(180deg) brightness(.88) contrast(.92)}.leaflet-container{background:#121313}
+
+/* Hamburger - Morphs to X */
 .hamburger{
   width:44px;height:44px;flex-shrink:0;
   border:1px solid rgba(255,255,255,.18);
   background:linear-gradient(180deg,rgba(42,46,54,.8),rgba(20,22,26,.9));
-  color:#fff;border-radius:14px;font-size:20px;cursor:pointer;
+  border-radius:14px;cursor:pointer;
   box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.22);
-  transition:transform .15s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:0;
+  transition:transform .15s, box-shadow .3s, border-color .3s;
 }
 .hamburger:active{transform:scale(.95)}
+.hamburger span{
+  display:block;width:20px;height:2.5px;border-radius:99px;
+  background:#fff;
+  box-shadow:0 0 8px rgba(0,240,255,.6);
+  transition:transform .4s cubic-bezier(.22,1,.36,1), opacity .25s ease, background .3s;
+  transform-origin:center;
+}
+.hamburger.open span:nth-child(1){
+  transform:translateY(7.5px) rotate(45deg);
+  background:#FF1E8A;
+  box-shadow:0 0 10px rgba(255,30,138,.7);
+}
+.hamburger.open span:nth-child(2){
+  opacity:0;
+  transform:scaleX(0);
+}
+.hamburger.open span:nth-child(3){
+  transform:translateY(-7.5px) rotate(-45deg);
+  background:#00F0FF;
+  box-shadow:0 0 10px rgba(0,240,255,.7);
+}
+.hamburger.open{
+  border-color:rgba(255,30,138,.5);
+  box-shadow:0 6px 16px rgba(0,0,0,.45), 0 0 18px rgba(255,30,138,.25);
+}
 
-/* Glassmorphic Slide-Out Drawer */
-.drawer-overlay{position:fixed;inset:0;background:rgba(4,5,8,.68);backdrop-filter:blur(6px);z-index:98;display:none}.drawer-overlay.open{display:block}
+/* Glassmorphic Slide-Out Drawer - Smooth Transform Version */
+.drawer-overlay{position:fixed;inset:0;background:rgba(4,5,8,.68);backdrop-filter:blur(6px);z-index:98;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease, visibility .35s ease}.drawer-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
 .drawer{
-  position:fixed;top:0;left:-300px;width:290px;max-width:85vw;height:100%;
+  position:fixed;top:0;left:0;width:290px;max-width:85vw;height:100%;
   background:
     radial-gradient(260px 260px at 20% 10%, rgba(0,240,255,.18), transparent 70%),
     radial-gradient(260px 260px at 80% 45%, rgba(255,30,138,.16), transparent 70%),
@@ -188,10 +230,10 @@ label{font-size:11px;font-weight:800;color:#A8B0B8;text-transform:uppercase;lett
   backdrop-filter:blur(26px);
   border-right:1px solid rgba(255,255,255,.16);
   box-shadow:12px 0 40px rgba(0,0,0,.75);
-  z-index:99;transition:left .28s cubic-bezier(.22,1,.36,1);
+  z-index:99;transform:translateX(-105%);transition:transform .45s cubic-bezier(.22,1,.36,1);will-change:transform;
   display:flex;flex-direction:column;padding:18px 16px;overflow-y:auto;
 }
-.drawer.open{left:0}
+.drawer.open{transform:translateX(0)}
 .drawer button.drawer-item{
   width:100%;text-align:left;
   background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
@@ -287,6 +329,7 @@ const CFG={apiKey:"AIzaSyAWIQAX0Wm9BxgL_kXmPLD31yJLw2RubBA",authDomain:"connecth
 const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app),gp=new GoogleAuthProvider();
 let user=null,userPlan="free",memories=[],vhsTapes=[],firestoreError="",tab="dashboard",showSplash=true,timelineFilter="all",shareId="",sharePrivacy="Friends Only",rewindIdx=0,rewindTimer=null,editing=null,msg="",err="",vhsMode=false,drawerOpen=false;
 let authMode="signin";
+let showPw=false;
 let usbStream=null,vhsRecorder=null,vhsChunks=[],isRecording=false;
 let form={title:"",place:"",lat:"",lng:"",dateTime:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16),weather:"Sunny",temp:"",companions:"",story:"",photo:"",color:"#00F0FF",scene:"",favorite:false};
 const SCENES=[{n:"Sunset Drive",g:"linear-gradient(135deg,#FF1E8A,#FFB800)"},{n:"City Night",g:"linear-gradient(135deg,#121313,#00F0FF)"},{n:"Beach Day",g:"linear-gradient(135deg,#00F0FF,#00FF88)"},{n:"Cozy Night",g:"linear-gradient(135deg,#6A2BFF,#FF1E8A)"}];
@@ -310,7 +353,7 @@ function drawerHTML(){
   +'<div style="display:flex;gap:10px;align-items:center;padding:4px 2px 16px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:14px">'
   +'<div class="emblem"><b>◉</b></div>'
   +'<div><div style="font-size:21px;font-weight:900">Map<span class="glow-pink">ories</span></div><div class="glow-cyan" style="font-size:10px;font-weight:800;letter-spacing:.12em">PIN YOUR MOMENTS</div></div>'
-  +'<button class="hamburger" style="margin-left:auto;width:38px;height:38px;border-radius:50%;font-size:16px" onclick="closeDrawer()">✕</button>'
+  +'<button class="hamburger open" style="margin-left:auto;width:38px;height:38px;border-radius:50%" onclick="closeDrawer()" aria-label="Close menu"><span></span><span></span><span></span></button>'
   +'</div>'
   +'<p class="small muted" style="margin:6px 2px 8px;letter-spacing:.08em;font-weight:800">FREE</p>'+freeItems.map(i=>btn(i)).join("")
   +'<p class="small muted" style="margin:12px 2px 8px;letter-spacing:.08em;font-weight:800">PRO - PAYWALL</p>'+proBtn
@@ -325,7 +368,7 @@ function render(){
     return;
   }
   if(!user){
-    el.innerHTML='<header><div style="display:flex;gap:10px;align-items:center"><div class="emblem"><b>◉</b></div><div><div style="font-size:20px;font-weight:900">Map<span class="glow-pink">ories</span></div><div class="glow-cyan" style="font-size:10px;font-weight:800;letter-spacing:.12em">PIN YOUR MOMENTS</div></div></div></header><main><div class="card card-neon"><h2 style="margin:0">'+(authMode==="signup"?"Create Account":"Sign In")+'</h2><p class="muted small">Sign in to your private vault. Your pins and tapes are separated by account.</p><div style="display:flex;gap:8px;margin:12px 0"><button class="pill '+(authMode==="signin"?"active":"")+'" style="flex:1;text-align:center" onclick="setAuthMode(\'signin\')">Sign In</button><button class="pill pink '+(authMode==="signup"?"active":"")+'" style="flex:1;text-align:center" onclick="setAuthMode(\'signup\')">Create Account</button></div><div style="background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;font-size:12px;color:#A0A6A8">Project: connecthub-60473<br><span class="small">'+(authMode==="signup"?"New here? Enter an email + a password you will remember. We create your vault automatically.":"Returning? Enter the email + password you created.")+'</span></div><button class="btn" style="background:#fff;color:#121313;margin-top:14px" onclick="google()">Continue with Google</button><div class="center muted small" style="margin:12px 0">- or with email -</div><label style="display:block;margin-top:10px">Email</label><input id="em" placeholder="you@example.com" autocomplete="email"><label style="display:block;margin-top:10px">Password</label><input id="pw" type="password" placeholder="Password (6+ characters)" autocomplete="'+(authMode==="signup"?"new-password":"current-password")+'"><div id="authStatus" style="margin-top:10px;font-size:13px;font-weight:800;color:#00F0FF;min-height:18px">'+esc(err)+'</div><button class="btn btn-pink" style="margin-top:14px" onclick="doAuth()">'+(authMode==="signup"?"Create Account":"Sign In")+'</button>'+(authMode==="signin"?'<button class="btn btn-dark" style="margin-top:8px" onclick="forgotPassword()">Forgot password? Send reset email</button>':'<p class="muted small center" style="margin-top:10px">Already have an account? Tap Sign In above.</p>')+'</div></main>';
+    el.innerHTML='<header><div style="display:flex;gap:10px;align-items:center"><div class="emblem"><b>◉</b></div><div><div style="font-size:20px;font-weight:900">Map<span class="glow-pink">ories</span></div><div class="glow-cyan" style="font-size:10px;font-weight:800;letter-spacing:.12em">PIN YOUR MOMENTS</div></div></div></header><main><div class="card card-neon"><h2 style="margin:0">'+(authMode==="signup"?"Create Account":"Sign In")+'</h2><p class="muted small">Sign in to your private vault. Your pins and tapes are separated by account.</p><div style="display:flex;gap:8px;margin:12px 0"><button class="pill '+(authMode==="signin"?"active":"")+'" style="flex:1;text-align:center" onclick="setAuthMode(\'signin\')">Sign In</button><button class="pill pink '+(authMode==="signup"?"active":"")+'" style="flex:1;text-align:center" onclick="setAuthMode(\'signup\')">Create Account</button></div><div style="background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;font-size:12px;color:#A0A6A8">Project: connecthub-60473<br><span class="small">'+(authMode==="signup"?"New here? Enter an email + a password you will remember. We create your vault automatically.":"Returning? Enter the email + password you created.")+'</span></div><button class="btn" style="background:#fff;color:#121313;margin-top:14px" onclick="google()">Continue with Google</button><div class="center muted small" style="margin:12px 0">- or with email -</div><label style="display:block;margin-top:10px">Email</label><input id="em" placeholder="you@example.com" autocomplete="email"><label style="display:block;margin-top:10px">Password</label><div class="pw-wrap"><input id="pw" type="'+(showPw?"text":"password")+'" placeholder="Password (6+ characters)" autocomplete="'+(authMode==="signup"?"new-password":"current-password")+'"><button type="button" class="pw-toggle '+(showPw?"active":"")+'" onclick="togglePw()" aria-label="Show password">'+(showPw?"🙈":"👁️")+'</button></div><div id="authStatus" style="margin-top:10px;font-size:13px;font-weight:800;color:#00F0FF;min-height:18px">'+esc(err)+'</div><button class="btn btn-pink" style="margin-top:14px" onclick="doAuth()">'+(authMode==="signup"?"Create Account":"Sign In")+'</button>'+(authMode==="signin"?'<button class="btn btn-dark" style="margin-top:8px" onclick="forgotPassword()">Forgot password? Send reset email</button>':'<p class="muted small center" style="margin-top:10px">Already have an account? Tap Sign In above.</p>')+'</div></main>';
     return;
   }
 
@@ -377,7 +420,7 @@ function render(){
     body='<div class="card card-neon"><h2 style="margin:0">Account</h2><p class="muted small">Signed in as '+esc(user.email||"")+'</p><p class="small">Plan: <b>'+(userPlan==="pro"?"PRO - Digitize Unlocked":"FREE")+'</b></p><button class="btn btn-dark" onclick="logout()">Log Out</button><button class="btn btn-blue" style="margin-top:8px" onclick="setTab(\'dashboard\')">Back to Dashboard</button></div>';
   }
 
-  el.innerHTML='<header><button class="hamburger" onclick="toggleDrawer()">☰</button><div style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="setTab(\'dashboard\')"><div class="emblem"><b>◉</b></div><div><div style="font-size:21px;font-weight:900;white-space:nowrap">Map<span class="glow-pink">ories</span></div><div class="glow-cyan" style="font-size:10px;font-weight:800;letter-spacing:.12em;white-space:nowrap">PIN YOUR MOMENTS</div></div></div><div style="width:44px"></div></header><main>'+body+'</main>'+drawerHTML()+'<div class="modal" id="pinModal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">'+(editing?"Edit Pin":"Drop Memory Pin")+'</h2><button class="pill" onclick="closePin()">Close</button></div>'+(err?'<p class="glow-pink">'+esc(err)+'</p>':"")+'<label style="display:block;margin-top:12px">Title *</label><input id="f-title" value="'+esc(form.title)+'"><label style="display:block;margin-top:10px">Place *</label><input id="f-place" value="'+esc(form.place)+'"><label style="display:block;margin-top:12px">Real Image Upload</label><input type="file" accept="image/*" onchange="upPhoto(event)">'+(form.photo?'<img src="'+form.photo+'" style="width:100%;height:130px;object-fit:cover;border-radius:14px;margin-top:8px">':"")+'<div class="row" style="margin-top:10px"><div><label>Date &amp; Time</label><input type="datetime-local" id="f-dt" value="'+esc(form.dateTime)+'"></div><div><label>Temp</label><input id="f-temp" value="'+esc(form.temp)+'"></div></div><label style="display:block;margin-top:10px">Weather</label><select id="f-weather">'+["Sunny","Partly Cloudy","Cloudy","Rainy","Stormy","Snowy","Clear Night"].map(w=>'<option '+(form.weather==w?"selected":"")+'>'+w+'</option>').join("")+'</select><label style="display:block;margin-top:10px">Who you were with</label><input id="f-comp" value="'+esc(form.companions)+'"><label style="display:block;margin-top:10px">Story</label><textarea id="f-story" rows="3">'+esc(form.story)+'</textarea><label style="display:block;margin-top:10px"><input type="checkbox" id="f-fav" '+(form.favorite?"checked":"")+' style="width:auto"> Favorite</label><button class="btn btn-pink" style="margin-top:14px" onclick="savePin()">Save Memory</button></div></div>';
+  el.innerHTML='<header><button class="hamburger '+(drawerOpen?"open":"")+'" onclick="toggleDrawer()" aria-label="Menu"><span></span><span></span><span></span></button><div style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="setTab(\'dashboard\')"><div class="emblem"><b>◉</b></div><div><div style="font-size:21px;font-weight:900;white-space:nowrap">Map<span class="glow-pink">ories</span></div><div class="glow-cyan" style="font-size:10px;font-weight:800;letter-spacing:.12em;white-space:nowrap">PIN YOUR MOMENTS</div></div></div><div style="width:44px"></div></header><main>'+body+'</main>'+drawerHTML()+'<div class="modal" id="pinModal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">'+(editing?"Edit Pin":"Drop Memory Pin")+'</h2><button class="pill" onclick="closePin()">Close</button></div>'+(err?'<p class="glow-pink">'+esc(err)+'</p>':"")+'<label style="display:block;margin-top:12px">Title *</label><input id="f-title" value="'+esc(form.title)+'"><label style="display:block;margin-top:10px">Place *</label><input id="f-place" value="'+esc(form.place)+'"><label style="display:block;margin-top:12px">Real Image Upload</label><input type="file" accept="image/*" onchange="upPhoto(event)">'+(form.photo?'<img src="'+form.photo+'" style="width:100%;height:130px;object-fit:cover;border-radius:14px;margin-top:8px">':"")+'<div class="row" style="margin-top:10px"><div><label>Date &amp; Time</label><input type="datetime-local" id="f-dt" value="'+esc(form.dateTime)+'"></div><div><label>Temp</label><input id="f-temp" value="'+esc(form.temp)+'"></div></div><label style="display:block;margin-top:10px">Weather</label><select id="f-weather">'+["Sunny","Partly Cloudy","Cloudy","Rainy","Stormy","Snowy","Clear Night"].map(w=>'<option '+(form.weather==w?"selected":"")+'>'+w+'</option>').join("")+'</select><label style="display:block;margin-top:10px">Who you were with</label><input id="f-comp" value="'+esc(form.companions)+'"><label style="display:block;margin-top:10px">Story</label><textarea id="f-story" rows="3">'+esc(form.story)+'</textarea><label style="display:block;margin-top:10px"><input type="checkbox" id="f-fav" '+(form.favorite?"checked":"")+' style="width:auto"> Favorite</label><button class="btn btn-pink" style="margin-top:14px" onclick="savePin()">Save Memory</button></div></div>';
 
   if(tab=="dashboard"&&user){setTimeout(renderLane,60);setTimeout(renderList,80)}
   if(tab=="digitize"&&user){setTimeout(()=>{scanUsb();const v=document.getElementById("vhsPreview");if(v&&usbStream){v.srcObject=usbStream;v.play().catch(()=>{});}},80)}
@@ -416,6 +459,19 @@ function initMap(){let d=document.getElementById("map");if(!d)return;if(map){try
 function drawPins(){if(!map)return;map.eachLayer(l=>{if(l instanceof L.Marker)map.removeLayer(l)});memories.filter(m=>m.lat&&m.lng).forEach(m=>{let mk=L.marker([Number(m.lat),Number(m.lng)],{icon:L.divIcon({className:"",html:'<div style="width:22px;height:22px;border-radius:50%;background:'+(m.color||"#00F0FF")+';border:3px solid #fff"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);mk.bindTooltip(m.place+" - "+m.title);mk.on("click",e=>{L.DomEvent.stopPropagation(e);viewPin(m.id)})});let p=memories.filter(m=>m.lat&&m.lng);if(p.length){try{map.fitBounds(L.latLngBounds(p.map(m=>[Number(m.lat),Number(m.lng)])),{padding:[30,30],maxZoom:13})}catch(e){}}}
 function friendlyAuthError(e){let c=e.code||"";if(c.includes("email-already-in-use"))return "That email already has an account. Tap Sign In instead.";if(c.includes("weak-password"))return "Password needs to be 6+ characters.";if(c.includes("user-not-found")||c.includes("wrong-password")||c.includes("invalid-credential"))return "Wrong email or password. No account with that email? Tap Create Account above.";if(c.includes("invalid-email"))return "That email does not look valid.";if(c.includes("too-many-requests"))return "Too many tries. Wait a few minutes.";if(c.includes("operation-not-allowed"))return "Email sign-in is off right now. Please try Continue with Google.";if(c.includes("network-request-failed"))return "No network. Check your internet.";if(c.includes("unauthorized-domain"))return "Domain not authorized. Add this domain in Authentication > Settings > Authorized domains.";if(c.includes("popup-blocked"))return "Popup was blocked. Allow popups for this site, then try Google again.";if(c.includes("popup-closed-by-user"))return "Google popup was closed. Try again.";if(c.includes("cancelled-popup-request"))return "Google popup already open. Finish that one.";return e.message||"Sign-in failed."}
 window.setAuthMode=(m)=>{authMode=m;err="";render();};
+window.togglePw=()=>{
+  let pwEl=document.getElementById("pw");
+  let btn=document.querySelector(".pw-toggle");
+  if(pwEl){
+    let isHidden=pwEl.type==="password";
+    pwEl.type=isHidden?"text":"password";
+    showPw=isHidden;
+    if(btn){btn.textContent=isHidden?"🙈":"👁️";btn.classList.toggle("active",isHidden);}
+    pwEl.focus();
+  } else {
+    showPw=!showPw;render();
+  }
+};
 window.forgotPassword=async()=>{
   let em=(document.getElementById("em")?.value||"").trim();
   let s=document.getElementById("authStatus");
