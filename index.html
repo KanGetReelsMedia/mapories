@@ -3,40 +3,274 @@
 <title>Mapories</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(800px 500px at 15% 0%, rgba(0,240,255,.22), transparent 60%),radial-gradient(700px 500px at 90% 20%, rgba(255,30,138,.22), transparent 60%),#070808;color:#fff;font-family:system-ui}
-.phone{width:100%;max-width:430px;min-height:100vh;background:linear-gradient(180deg,rgba(27,29,30,.88),rgba(18,19,19,.92));backdrop-filter:blur(18px);margin:0 auto;display:flex;flex-direction:column;position:relative;overflow-x:hidden;box-shadow:0 0 60px rgba(0,240,255,.12),0 0 60px rgba(255,30,138,.08)}
-header{background:rgba(27,29,30,.75);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.12);padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-main{flex:1;overflow-y:auto;padding:14px 14px 20px}
-.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:16px;margin-bottom:14px;backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12)}
-input,select,textarea{width:100%;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px;margin-top:4px;backdrop-filter:blur(10px);outline:none}input:focus,select:focus,textarea:focus{border-color:#00F0FF;box-shadow:0 0 0 3px rgba(0,240,255,.25)}
-label{font-size:11px;font-weight:800;color:#A0A6A8;text-transform:uppercase}
-.btn{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:12px;width:100%;font-weight:900;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.3);transition:transform .15s}.btn:active{transform:scale(.98)}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(650px 450px at 10% 5%, rgba(0,240,255,.26), transparent 60%),
+    radial-gradient(650px 500px at 92% 18%, rgba(255,30,138,.26), transparent 60%),
+    radial-gradient(500px 400px at 50% 95%, rgba(106,43,255,.22), transparent 60%),
+    #060709;
+  color:#fff;
+  font-family:system-ui,-apple-system,sans-serif;
+}
+.phone{
+  width:100%;max-width:430px;min-height:100vh;
+  background:linear-gradient(180deg,rgba(18,20,24,.88),rgba(10,11,14,.94));
+  backdrop-filter:blur(22px);
+  margin:0 auto;display:flex;flex-direction:column;position:relative;overflow-x:hidden;
+  box-shadow:0 0 80px rgba(0,240,255,.14),0 0 80px rgba(255,30,138,.12);
+}
+header{
+  background:linear-gradient(180deg,rgba(24,26,32,.85),rgba(14,16,20,.75));
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  position:sticky;top:0;z-index:20;
+}
+main{flex:1;overflow-y:auto;padding:16px 14px 24px}
+
+/* Glassmorphic Neon Cards */
+.card{
+  position:relative;
+  background:linear-gradient(160deg,rgba(32,35,44,.72),rgba(16,18,22,.82));
+  border-radius:24px;
+  padding:18px;
+  margin-bottom:16px;
+  backdrop-filter:blur(20px);
+  box-shadow:0 16px 36px rgba(0,0,0,.55), inset 0 1px 1px rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.14);
+}
+.card-neon{
+  border:1px solid transparent;
+  background:
+    linear-gradient(160deg,rgba(26,29,36,.92),rgba(14,16,20,.95)) padding-box,
+    linear-gradient(135deg,rgba(0,240,255,.65),rgba(255,30,138,.65)) border-box;
+  box-shadow:0 14px 34px rgba(0,0,0,.6), 0 0 24px rgba(0,240,255,.12), 0 0 24px rgba(255,30,138,.12), inset 0 1px 1px rgba(255,255,255,.22);
+}
+
+/* Inputs & Labels */
+input,select,textarea{
+  width:100%;
+  background:rgba(255,255,255,.06);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;
+  padding:12px 14px;
+  margin-top:5px;
+  backdrop-filter:blur(12px);
+  outline:none;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.35);
+  transition:all .2s ease;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#00F0FF;
+  background:rgba(0,240,255,.06);
+  box-shadow:0 0 0 3px rgba(0,240,255,.22), 0 0 16px rgba(0,240,255,.25);
+}
+label{font-size:11px;font-weight:800;color:#A8B0B8;text-transform:uppercase;letter-spacing:.06em}
+
+/* 3D Glossy Buttons & Pills */
+.btn{
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:999px;
+  padding:13px 16px;
+  width:100%;
+  font-weight:900;
+  font-size:15px;
+  cursor:pointer;
+  box-shadow:0 10px 24px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.4);
+  transition:transform .15s, box-shadow .2s;
+  text-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+.btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn-blue{background:linear-gradient(135deg,#00F0FF,#00B8FF);color:#121313;box-shadow:0 8px 22px rgba(0,240,255,.35)}.btn-pink{background:linear-gradient(135deg,#FF1E8A,#FF5EA8);color:#fff;box-shadow:0 8px 22px rgba(255,30,138,.35)}.btn-dark{background:#121313;color:#fff}
-.pill{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#A0A6A8;border-radius:999px;padding:8px 12px;font-weight:800;cursor:pointer;backdrop-filter:blur(10px)}
-.pill.active{background:#00F0FF;color:#121313}.pill.pink.active{background:#FF1E8A;color:#fff}
-.muted{color:#A0A6A8}.live{color:#FF1E8A;font-weight:900}
-#map{height:300px;border-radius:16px;border:2px solid #080909}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:99;display:none;padding:14px;overflow-y:auto}.modal.open{display:flex}
-.sheet{width:100%;max-width:430px;background:#1B1D1E;border:2px solid #080909;border-radius:20px;padding:16px;margin:auto}
-.scene{height:100px;border-radius:14px;display:flex;align-items:flex-end;padding:10px;font-weight:900;border:2px solid #080909;cursor:pointer}
-.scene.sel{outline:3px solid #00F0FF}
-.color-dot{width:34px;height:34px;border-radius:50%;border:3px solid #080909;cursor:pointer}.color-dot.sel{outline:3px solid #fff}
-.mem{border:2px solid #080909;border-radius:16px;overflow:hidden;margin-bottom:12px;background:#1B1D1E}
-.mem img{width:100%;height:170px;object-fit:cover}
+.btn-blue{
+  background:linear-gradient(135deg,#24F7FF 0%,#00A8FF 100%);
+  color:#081014;
+  text-shadow:none;
+  border-color:rgba(180,252,255,.65);
+  box-shadow:0 8px 26px rgba(0,240,255,.42), inset 0 2px 2px rgba(255,255,255,.65);
+}
+.btn-pink{
+  background:linear-gradient(135deg,#FF2E93 0%,#D8006C 100%);
+  color:#fff;
+  border-color:rgba(255,160,210,.55);
+  box-shadow:0 8px 26px rgba(255,30,138,.45), inset 0 2px 2px rgba(255,255,255,.45);
+}
+.btn-dark{
+  background:linear-gradient(180deg,rgba(44,48,58,.75),rgba(22,24,30,.85));
+  color:#fff;
+  border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(12px);
+}
+
+.pill{
+  border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));
+  color:#C4CCD4;
+  border-radius:999px;
+  padding:8px 14px;
+  font-weight:800;
+  font-size:13px;
+  cursor:pointer;
+  backdrop-filter:blur(12px);
+  box-shadow:0 4px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.2);
+  transition:all .18s ease;
+}
+.pill.active{
+  background:linear-gradient(135deg,#24F7FF,#0099FF);
+  color:#071014;
+  border-color:rgba(200,255,255,.7);
+  box-shadow:0 0 18px rgba(0,240,255,.55), inset 0 1px 1px rgba(255,255,255,.7);
+}
+.pill.pink.active{
+  background:linear-gradient(135deg,#FF2E93,#D4006A);
+  color:#fff;
+  border-color:rgba(255,170,215,.6);
+  box-shadow:0 0 18px rgba(255,30,138,.55), inset 0 1px 1px rgba(255,255,255,.5);
+}
+
+.glow-cyan{color:#00F0FF;text-shadow:0 0 12px rgba(0,240,255,.65)}
+.glow-pink{color:#FF1E8A;text-shadow:0 0 14px rgba(255,30,138,.65)}
+.muted{color:#A0A6A8}.live{color:#FF1E8A;font-weight:900;text-shadow:0 0 10px rgba(255,30,138,.7)}
+#map{height:300px;border-radius:18px;border:1px solid rgba(0,240,255,.35);box-shadow:0 0 24px rgba(0,240,255,.15)}
+.modal{position:fixed;inset:0;background:rgba(4,5,8,.84);backdrop-filter:blur(12px);z-index:99;display:none;padding:14px;overflow-y:auto}.modal.open{display:flex}
+.sheet{width:100%;max-width:430px;background:linear-gradient(180deg,#1F2229,#13151A);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:18px;margin:auto;box-shadow:0 20px 50px rgba(0,0,0,.7),0 0 30px rgba(0,240,255,.12)}
+.scene{height:100px;border-radius:16px;display:flex;align-items:flex-end;padding:10px;font-weight:900;border:1px solid rgba(255,255,255,.2);cursor:pointer}
+.scene.sel{outline:3px solid #00F0FF;box-shadow:0 0 20px rgba(0,240,255,.5)}
+.color-dot{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4);cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.4)}.color-dot.sel{outline:3px solid #fff;transform:scale(1.1)}
+
+/* Memory Cards */
+.mem{
+  border-radius:20px;overflow:hidden;margin-bottom:14px;
+  background:linear-gradient(180deg,rgba(30,33,40,.85),rgba(18,20,24,.92));
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 12px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
+}
+.mem img{width:100%;height:175px;object-fit:cover}
 .center{text-align:center}.small{font-size:12px}.row{display:flex;gap:8px}.row>*{flex:1}
-.emblem{width:38px;height:38px;border-radius:50%;background:conic-gradient(#00F0FF 0 40%,#FF1E8A 40% 75%,#121313 75%);display:grid;place-items:center;border:2px solid #080909;flex-shrink:0}
-.emblem b{background:#121313;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#00F0FF;font-size:11px}
+
+/* 3D Glowing Emblem & Hamburger */
+.emblem{
+  width:42px;height:42px;border-radius:50%;
+  background:conic-gradient(#00F0FF 0 42%,#FF1E8A 42% 78%,#16181D 78%);
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.28);
+  flex-shrink:0;
+  box-shadow:0 0 18px rgba(0,240,255,.45), 0 0 18px rgba(255,30,138,.4), inset 0 2px 3px rgba(255,255,255,.5);
+}
+.emblem b{
+  background:radial-gradient(circle at 30% 30%,#262930,#0D0E12);
+  width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+  color:#00F0FF;font-size:11px;text-shadow:0 0 8px #00F0FF;
+}
 .leaflet-tile-pane{filter:invert(90%) hue-rotate(180deg) brightness(.88) contrast(.92)}.leaflet-container{background:#121313}
-.hamburger{width:44px;height:44px;flex-shrink:0;border:2px solid #080909;background:#121313;color:#fff;border-radius:12px;font-size:22px;cursor:pointer}
-.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:98;display:none}.drawer-overlay.open{display:block}
-.drawer{position:fixed;top:0;left:-285px;width:280px;max-width:85vw;height:100%;background:#1B1D1E;border-right:2px solid #080909;z-index:99;transition:left .25s ease;display:flex;flex-direction:column;padding:16px;overflow-y:auto}
+.hamburger{
+  width:44px;height:44px;flex-shrink:0;
+  border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(180deg,rgba(42,46,54,.8),rgba(20,22,26,.9));
+  color:#fff;border-radius:14px;font-size:20px;cursor:pointer;
+  box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.22);
+  transition:transform .15s;
+}
+.hamburger:active{transform:scale(.95)}
+
+/* Glassmorphic Slide-Out Drawer */
+.drawer-overlay{position:fixed;inset:0;background:rgba(4,5,8,.68);backdrop-filter:blur(6px);z-index:98;display:none}.drawer-overlay.open{display:block}
+.drawer{
+  position:fixed;top:0;left:-300px;width:290px;max-width:85vw;height:100%;
+  background:
+    radial-gradient(260px 260px at 20% 10%, rgba(0,240,255,.18), transparent 70%),
+    radial-gradient(260px 260px at 80% 45%, rgba(255,30,138,.16), transparent 70%),
+    radial-gradient(260px 260px at 30% 80%, rgba(0,255,136,.12), transparent 70%),
+    rgba(16,18,23,.92);
+  backdrop-filter:blur(26px);
+  border-right:1px solid rgba(255,255,255,.16);
+  box-shadow:12px 0 40px rgba(0,0,0,.75);
+  z-index:99;transition:left .28s cubic-bezier(.22,1,.36,1);
+  display:flex;flex-direction:column;padding:18px 16px;overflow-y:auto;
+}
 .drawer.open{left:0}
-.drawer button.drawer-item{width:100%;text-align:left;background:#121313;border:2px solid #080909;color:#fff;border-radius:14px;padding:13px 12px;margin-bottom:8px;font-weight:800;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
-.drawer button.drawer-item.active{background:#00F0FF;color:#121313}
-.vhs-screen{position:relative;overflow:hidden}
+.drawer button.drawer-item{
+  width:100%;text-align:left;
+  background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.16);
+  color:#fff;border-radius:18px;padding:14px 15px;margin-bottom:10px;
+  font-weight:800;font-size:16px;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;
+  backdrop-filter:blur(14px);
+  box-shadow:0 8px 20px rgba(0,0,0,.35), inset 0 1px 1px rgba(255,255,255,.18);
+  transition:all .18s ease;
+}
+.drawer button.drawer-item:hover{border-color:rgba(255,255,255,.32);transform:translateY(-1px)}
+.drawer button.drawer-item.active{
+  background:linear-gradient(135deg,#28F7FF 0%,#00A8FF 100%);
+  color:#071014;
+  border-color:rgba(210,255,255,.75);
+  box-shadow:0 0 24px rgba(0,240,255,.5), inset 0 2px 2px rgba(255,255,255,.7);
+}
+.drawer button.drawer-item.pro-card{
+  border:1px solid rgba(0,255,136,.55);
+  background:linear-gradient(135deg,rgba(0,255,136,.14),rgba(0,240,255,.06));
+  box-shadow:0 0 22px rgba(0,255,136,.22), inset 0 1px 1px rgba(255,255,255,.22);
+}
+.drawer button.drawer-item.about-card{
+  border:1px solid rgba(255,30,138,.45);
+  box-shadow:0 0 18px rgba(255,30,138,.18), inset 0 1px 1px rgba(255,255,255,.18);
+}
+
+.vhs-screen{position:relative;overflow:hidden;border:1px solid rgba(0,240,255,.4);box-shadow:0 0 24px rgba(0,240,255,.2)}
 .vhs-hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;font-family:monospace;font-size:11px;font-weight:900;color:#00F0FF;text-shadow:1px 0 #FF1E8A,-1px 0 #00F0FF;pointer-events:none;z-index:7}
-.lane{display:flex;gap:12px;overflow-x:auto;padding:14px 4px;scroll-snap-type:x mandatory;scroll-behavior:smooth}.lane-card{min-width:170px;max-width:170px;scroll-snap-align:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;overflow:hidden;cursor:pointer;flex-shrink:0}.lane-dot{width:16px;height:16px;border-radius:50%;border:3px solid #fff;margin:0 auto}.lane-line{height:4px;background:#080909;border-radius:99px;margin:10px 14px;position:relative}.lane-line i{position:absolute;left:0;top:0;bottom:0;background:#00F0FF;border-radius:99px;transition:width .4s}
+
+/* Memory Lane Glass Cards & 3D Pin Drop */
+.lane{display:flex;gap:12px;overflow-x:auto;padding:14px 4px 10px;scroll-snap-type:x mandatory;scroll-behavior:smooth}
+.lane-card{
+  min-width:172px;max-width:172px;scroll-snap-align:center;
+  background:linear-gradient(180deg,rgba(36,40,48,.82),rgba(18,20,25,.92));
+  border:1px solid transparent;
+  background-clip:padding-box;
+  border-radius:18px;overflow:hidden;cursor:pointer;flex-shrink:0;
+  position:relative;
+  box-shadow:0 12px 24px rgba(0,0,0,.5), inset 0 1px 1px rgba(255,255,255,.2);
+  transition:transform .2s;
+}
+.lane-card:nth-child(odd){
+  border:1px solid rgba(0,240,255,.45);
+  box-shadow:0 10px 24px rgba(0,0,0,.5), 0 0 16px rgba(0,240,255,.16);
+}
+.lane-card:nth-child(even){
+  border:1px solid rgba(255,30,138,.45);
+  box-shadow:0 10px 24px rgba(0,0,0,.5), 0 0 16px rgba(255,30,138,.16);
+}
+.lane-card:active{transform:scale(.97)}
+
+/* 3D Teardrop Map Pin */
+.pin-3d{
+  width:24px;height:24px;
+  border-radius:50% 50% 50% 0;
+  transform:rotate(-45deg);
+  margin:-14px auto 8px;
+  position:relative;z-index:3;
+  border:2px solid rgba(255,255,255,.85);
+  box-shadow:-3px 3px 10px rgba(0,0,0,.6), 0 0 14px currentColor;
+}
+.pin-3d::after{
+  content:"";position:absolute;width:8px;height:8px;border-radius:50%;
+  background:rgba(255,255,255,.85);top:6px;left:6px;
+}
+
+.lane-line{
+  height:6px;background:rgba(255,255,255,.08);border-radius:99px;margin:10px 6px 14px;
+  position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1);
+}
+.lane-line i{
+  position:absolute;left:0;top:0;bottom:0;
+  background:linear-gradient(90deg,#00F0FF,#FF1E8A);
+  border-radius:99px;transition:width .4s;
+  box-shadow:0 0 12px #00F0FF;
+}
+
 .vt-wrap{position:relative;padding:10px 0;max-height:64vh;overflow-y:auto}.vt-line{position:absolute;left:50%;top:8px;bottom:8px;width:4px;transform:translateX(-50%);background:linear-gradient(180deg,#00F0FF,#FF1E8A,#FFB800);border-radius:99px;box-shadow:0 0 18px #00F0FF,0 0 18px #FF1E8A}.vt-row{display:flex;gap:10px;margin:14px 0;align-items:flex-start;position:relative}.vt-row.left{flex-direction:row}.vt-row.right{flex-direction:row-reverse}.vt-card{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px;backdrop-filter:blur(16px);box-shadow:0 12px 28px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer;animation:laneIn .55s both}.vt-dot{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #00F0FF;box-shadow:0 0 0 4px rgba(0,240,255,.2),0 0 18px #00F0FF;flex-shrink:0;margin-top:18px;z-index:2}.vt-row:nth-child(even) .vt-dot{border-color:#FF1E8A;box-shadow:0 0 0 4px rgba(255,30,138,.2),0 0 18px #FF1E8A}.vt-time{font-size:11px;font-weight:900;letter-spacing:.12em;color:#00F0FF}.vt-row:nth-child(even) .vt-time{color:#FF1E8A}.vt-spacer{flex:1}
 #debugBar{background:#FF1E8A;color:#fff;font-size:12px;font-weight:800;padding:8px 12px;text-align:center;display:none}
 </style></head>
@@ -60,67 +294,119 @@ const COLORS=["#00F0FF","#FF1E8A","#FFB800","#00FF88","#FFFFFF"];
 const el=document.getElementById("app");
 function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function fmt(d){try{return new Date(d).toLocaleDateString(undefined,{weekday:"short",month:"long",day:"numeric",year:"numeric"})}catch(e){return d||""}}
+
 function cardHTML(m){
-  let imgHtml = m.photo ? '<img src="'+m.photo+'" style="width:100%;height:170px;object-fit:cover;display:block" alt="">' : (m.scene ? '<div style="height:110px;background:'+esc(m.scene)+';display:flex;align-items:flex-end;padding:10px;font-weight:900">'+esc(m.place||"")+'</div>' : '');
-  return '<article class="mem">'+imgHtml+'<div style="padding:12px"><div style="display:flex;justify-content:space-between"><b>'+esc(m.title)+'</b><button onclick="toggleFav(\''+m.id+'\')" style="background:none;border:none;font-size:20px;cursor:pointer">'+(m.favorite?"★":"☆")+'</button></div><p style="color:#FF1E8A;font-weight:800;margin:4px 0;font-size:13px">'+esc(m.place)+'</p><p class="muted small" style="margin:0">'+fmt(m.dateTime)+' - '+esc(m.weather||"")+'</p>'+(m.companions?'<p class="small" style="color:#00F0FF">With '+esc(m.companions)+'</p>':"")+(m.story?'<p class="small">'+esc(m.story)+'</p>':"")+'<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="pill" onclick="viewPin(\''+m.id+'\')">View</button><button class="pill" onclick="editPin(\''+m.id+'\')">Edit</button><button class="pill pink" onclick="delPin(\''+m.id+'\')">Delete</button><button class="pill" onclick="sharePin(\''+m.id+'\')">Share</button></div></div></article>';
+  let imgHtml = m.photo ? '<img src="'+m.photo+'" style="width:100%;height:175px;object-fit:cover;display:block" alt="">' : (m.scene ? '<div style="height:110px;background:'+esc(m.scene)+';display:flex;align-items:flex-end;padding:10px;font-weight:900">'+esc(m.place||"")+'</div>' : '');
+  return '<article class="mem">'+imgHtml+'<div style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">'+esc(m.title)+'</b><button onclick="toggleFav(\''+m.id+'\')" style="background:none;border:none;font-size:22px;cursor:pointer;color:#FFB800;text-shadow:0 0 10px rgba(255,184,0,.6)">'+(m.favorite?"★":"☆")+'</button></div><p class="glow-pink" style="font-weight:800;margin:4px 0;font-size:13px">'+esc(m.place)+'</p><p class="muted small" style="margin:0">'+fmt(m.dateTime)+' - '+esc(m.weather||"")+'</p>'+(m.companions?'<p class="small glow-cyan" style="margin:4px 0">With '+esc(m.companions)+'</p>':"")+(m.story?'<p class="small" style="margin:8px 0;line-height:1.45">'+esc(m.story)+'</p>':"")+'<div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="pill" onclick="viewPin(\''+m.id+'\')">View</button><button class="pill" onclick="editPin(\''+m.id+'\')">Edit</button><button class="pill pink" onclick="delPin(\''+m.id+'\')">Delete</button><button class="pill" onclick="sharePin(\''+m.id+'\')">Share</button></div></div></article>';
 }
+
 function drawerHTML(){
   const freeItems=[["dashboard","Dashboard","⌂"],["timeline","Timeline","◷"],["rewind","Rewind","◀"],["share","Share","↗"]];
-  const miscItems=[["about","About","ⓘ"],["login","Account","◉"]];
   const isPro=(userPlan==="pro");
-  const btn=(i)=>'<button class="drawer-item '+(tab==i[0]?"active":"")+'" onclick="drawerGo(\''+i[0]+'\')"><span>'+i[1]+'</span><span>'+i[2]+'</span></button>';
-  const proBtn='<button class="drawer-item '+(tab=="digitize"?"active":"")+'" onclick="drawerGo(\'digitize\')"><span>Digitize VHS</span><span>'+(isPro?'<b style="color:#00FF88">✓ UNLOCKED</b>':'<b style="color:#FFB800">🔒 PRO</b>')+'</span></button>';
-  return '<div class="drawer-overlay '+(drawerOpen?"open":"")+'" onclick="closeDrawer()"></div><aside class="drawer '+(drawerOpen?"open":"")+'"><div style="display:flex;gap:10px;align-items:center;padding:4px 2px 14px;border-bottom:2px solid #080909;margin-bottom:14px"><div class="emblem"><b>◉</b></div><div><div style="font-size:19px;font-weight:900">Map<span style="color:#FF1E8A">ories</span></div><div style="font-size:10px;color:#00F0FF;font-weight:800;letter-spacing:.12em">PIN YOUR MOMENTS</div></div><button class="pill" style="margin-left:auto" onclick="closeDrawer()">✕</button></div>'
-  +'<p class="small muted" style="margin:6px 2px">FREE</p>'+freeItems.map(btn).join("")
-  +'<p class="small muted" style="margin:10px 2px">PRO - PAYWALL</p>'+proBtn
-  +'<p class="small muted" style="margin:10px 2px">MORE</p>'+miscItems.map(btn).join("")
-  +'<button class="btn btn-blue" style="margin-top:10px" onclick="drawerDropPin()">+ Drop Memory Pin</button><p class="muted small center" style="margin-top:14px">'+esc(user?user.email:"")+' - Plan: '+(isPro?"PRO":"FREE")+'</p></aside>';
+  const btn=(i,extraClass="")=>'<button class="drawer-item '+(tab==i[0]?"active":"")+' '+extraClass+'" onclick="drawerGo(\''+i[0]+'\')"><span>'+i[1]+'</span><span style="font-size:18px;opacity:.9">'+i[2]+'</span></button>';
+  const proBtn='<button class="drawer-item pro-card '+(tab=="digitize"?"active":"")+'" onclick="drawerGo(\'digitize\')"><span>Digitize<br>VHS</span><span>'+(isPro?'<b style="color:#00FF88;text-shadow:0 0 10px rgba(0,255,136,.6)">✓ UNLOCKED</b>':'<b style="color:#FFB800;text-shadow:0 0 10px rgba(255,184,0,.6)">🔒 PRO</b>')+'</span></button>';
+  return '<div class="drawer-overlay '+(drawerOpen?"open":"")+'" onclick="closeDrawer()"></div>'
+  +'<aside class="drawer '+(drawerOpen?"open":"")+'">'
+  +'<div style="display:flex;gap:10px;align-items:center;padding:4px 2px 16px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:14px">'
+  +'<div class="emblem"><b>◉</b></div>'
+  +'<div><div style="font-size:21px;font-weight:900">Map<span class="glow-pink">ories</span></div><div class="glow-cyan" style="font-size:10px;font-weight:800;letter-spacing:.12em">PIN YOUR MOMENTS</div></div>'
+  +'<button class="hamburger" style="margin-left:auto;width:38px;height:38px;border-radius:50%;font-size:16px" onclick="closeDrawer()">✕</button>'
+  +'</div>'
+  +'<p class="small muted" style="margin:6px 2px 8px;letter-spacing:.08em;font-weight:800">FREE</p>'+freeItems.map(i=>btn(i)).join("")
+  +'<p class="small muted" style="margin:12px 2px 8px;letter-spacing:.08em;font-weight:800">PRO - PAYWALL</p>'+proBtn
+  +'<p class="small muted" style="margin:12px 2px 8px;letter-spacing:.08em;font-weight:800">MORE</p>'+btn(["about","About","ⓘ"],"about-card")+btn(["login","Account","◉"])
+  +'<button class="btn btn-blue" style="margin-top:12px" onclick="drawerDropPin()">+ Drop Memory Pin</button>'
+  +'<p class="muted small center" style="margin-top:14px">'+esc(user?user.email:"")+' - Plan: '+(isPro?"PRO":"FREE")+'</p></aside>';
 }
+
 function render(){
-  if(showSplash){el.innerHTML='<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center"><div style="font-size:48px;font-weight:900">Map<span style="color:#FF1E8A">ories</span></div><p style="color:#00F0FF;font-weight:800">Pin Your Moments in Time</p><p class="muted small">Private memory vault - not a public feed.</p><button class="btn btn-pink" style="margin-top:22px" onclick="goSplash()">Get Started</button></div>';return}
-  if(!user){
-    el.innerHTML='<header><div style="display:flex;gap:9px;align-items:center"><div class="emblem"><b>◉</b></div><div><div style="font-size:19px;font-weight:900">Map<span style="color:#FF1E8A">ories</span></div><div style="font-size:10px;color:#00F0FF;font-weight:800;letter-spacing:.12em">PIN YOUR MOMENTS</div></div></div></header><main><div class="card"><h2 style="margin:0">'+(authMode==="signup"?"Create Account":"Sign In")+'</h2><p class="muted small">Sign in to your private vault. Your pins and tapes are separated by account.</p><div style="display:flex;gap:8px;margin:12px 0"><button class="pill '+(authMode==="signin"?"active":"")+'" style="flex:1;text-align:center" onclick="setAuthMode(\'signin\')">Sign In</button><button class="pill pink '+(authMode==="signup"?"active":"")+'" style="flex:1;text-align:center" onclick="setAuthMode(\'signup\')">Create Account</button></div><div style="background:#121313;border:2px solid #080909;border-radius:12px;padding:10px;font-size:12px;color:#A0A6A8">Project: connecthub-60473<br><span class="small">'+(authMode==="signup"?"New here? Enter an email + a password you will remember. We create your vault automatically.":"Returning? Enter the email + password you created.")+'</span></div><button class="btn" style="background:#fff;color:#121313;margin-top:12px" onclick="google()">Continue with Google</button><div class="center muted small" style="margin:12px 0">- or with email -</div><label style="display:block;margin-top:10px">Email</label><input id="em" placeholder="you@example.com" autocomplete="email"><label style="display:block;margin-top:10px">Password</label><input id="pw" type="password" placeholder="Password (6+ characters)" autocomplete="'+(authMode==="signup"?"new-password":"current-password")+'"><div id="authStatus" style="margin-top:10px;font-size:13px;font-weight:800;color:#00F0FF;min-height:18px">'+esc(err)+'</div><button class="btn btn-pink" style="margin-top:14px" onclick="doAuth()">'+(authMode==="signup"?"Create Account":"Sign In")+'</button>'+(authMode==="signin"?'<button class="btn btn-dark" style="margin-top:8px" onclick="forgotPassword()">Forgot password? Send reset email</button>':'<p class="muted small center" style="margin-top:10px">Already have an account? Tap Sign In above.</p>')+'<p class="muted small center" style="margin-top:12px"></p></div></main>';return;
+  if(showSplash){
+    el.innerHTML='<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center"><div class="emblem" style="width:84px;height:84px;margin-bottom:18px"><b style="width:40px;height:40px;font-size:20px">◉</b></div><div style="font-size:52px;font-weight:900;letter-spacing:-.02em">Map<span class="glow-pink">ories</span></div><p class="glow-cyan" style="font-weight:800;font-size:16px">Pin Your Moments in Time</p><p class="muted small">Private memory vault - not a public feed.</p><button class="btn btn-pink" style="margin-top:26px" onclick="goSplash()">Get Started</button></div>';
+    return;
   }
+  if(!user){
+    el.innerHTML='<header><div style="display:flex;gap:10px;align-items:center"><div class="emblem"><b>◉</b></div><div><div style="font-size:20px;font-weight:900">Map<span class="glow-pink">ories</span></div><div class="glow-cyan" style="font-size:10px;font-weight:800;letter-spacing:.12em">PIN YOUR MOMENTS</div></div></div></header><main><div class="card card-neon"><h2 style="margin:0">'+(authMode==="signup"?"Create Account":"Sign In")+'</h2><p class="muted small">Sign in to your private vault. Your pins and tapes are separated by account.</p><div style="display:flex;gap:8px;margin:12px 0"><button class="pill '+(authMode==="signin"?"active":"")+'" style="flex:1;text-align:center" onclick="setAuthMode(\'signin\')">Sign In</button><button class="pill pink '+(authMode==="signup"?"active":"")+'" style="flex:1;text-align:center" onclick="setAuthMode(\'signup\')">Create Account</button></div><div style="background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;font-size:12px;color:#A0A6A8">Project: connecthub-60473<br><span class="small">'+(authMode==="signup"?"New here? Enter an email + a password you will remember. We create your vault automatically.":"Returning? Enter the email + password you created.")+'</span></div><button class="btn" style="background:#fff;color:#121313;margin-top:14px" onclick="google()">Continue with Google</button><div class="center muted small" style="margin:12px 0">- or with email -</div><label style="display:block;margin-top:10px">Email</label><input id="em" placeholder="you@example.com" autocomplete="email"><label style="display:block;margin-top:10px">Password</label><input id="pw" type="password" placeholder="Password (6+ characters)" autocomplete="'+(authMode==="signup"?"new-password":"current-password")+'"><div id="authStatus" style="margin-top:10px;font-size:13px;font-weight:800;color:#00F0FF;min-height:18px">'+esc(err)+'</div><button class="btn btn-pink" style="margin-top:14px" onclick="doAuth()">'+(authMode==="signup"?"Create Account":"Sign In")+'</button>'+(authMode==="signin"?'<button class="btn btn-dark" style="margin-top:8px" onclick="forgotPassword()">Forgot password? Send reset email</button>':'<p class="muted small center" style="margin-top:10px">Already have an account? Tap Sign In above.</p>')+'</div></main>';
+    return;
+  }
+
   let body="";
   if(tab=="dashboard"){
     let pinned=memories.filter(m=>m.lat&&m.lng);
-    body=(firestoreError?'<div class="card" style="border-color:#FF1E8A"><b style="color:#FF1E8A">Vault blocked: </b><p class="small muted" style="margin:6px 0">'+esc(firestoreError)+'</p><p class="small">Your vault could not load. Try reloading.</p></div>':"")+'<div class="card"><p class="small" style="color:#00F0FF;font-weight:900;letter-spacing:.15em;margin:0">PERSONAL VAULT</p><h2 style="margin:6px 0">Every place, <span style="color:#FF1E8A">a moment kept.</span></h2><div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0"><span class="pill active">'+memories.length+' memories</span><span class="pill pink active">'+pinned.length+' pinned</span></div><div style="display:flex;justify-content:space-between;align-items:center"><b>Memory Lane</b><button class="pill" id="lanePlayBtn" onclick="openLaneGrid()">▶ Play Lane</button></div><p class="small muted" style="margin:4px 0">Free plan: <b style="color:#fff">'+memories.length+' / 10 pins</b> '+(userPlan==="pro"?"- PRO: unlimited":"- Upgrade to Pro for unlimited pins")+'</p><p class="muted small" style="margin:4px 0">Every pin, in order — even “at home” pins with no GPS. Tap a card to open it.</p><div id="laneWrap"></div><div class="lane-line"><i id="laneProg" style="width:0%"></i></div><button class="btn btn-blue" onclick="openPin()">'+(userPlan!=="pro"&&memories.length>=10?"🔒 Free Limit Reached (10/10) - Go Pro to Add More":"+ Drop Memory Pin")+'</button></div><div class="card"><h3 style="margin:0">Your Memories</h3><input id="q" placeholder="Search place, activity, people..." oninput="renderList()"><div id="list"></div></div>';
+    body=(firestoreError?'<div class="card" style="border-color:#FF1E8A"><b class="glow-pink">Vault blocked: </b><p class="small muted" style="margin:6px 0">'+esc(firestoreError)+'</p><p class="small">Your vault could not load. Try reloading.</p></div>':"")
+    +'<div class="card card-neon">'
+    +'<p class="small glow-cyan" style="font-weight:900;letter-spacing:.16em;margin:0">PERSONAL VAULT</p>'
+    +'<h2 style="margin:6px 0 12px;font-size:28px;line-height:1.15">Every place, <span class="glow-pink">a moment kept.</span></h2>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px">'
+    +'<span class="pill active" style="font-size:14px;padding:9px 16px">'+memories.length+' memories</span>'
+    +'<span class="pill pink active" style="font-size:14px;padding:9px 16px">'+pinned.length+' pinned</span>'
+    +'</div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:18px">Memory Lane</b><button class="pill" id="lanePlayBtn" onclick="openLaneGrid()">▶ Play Lane</button></div>'
+    +'<p class="small muted" style="margin:4px 0">Free plan: <b style="color:#fff">'+memories.length+' / 10 pins</b> '+(userPlan==="pro"?"- PRO: unlimited":"- Upgrade to Pro for unlimited pins")+'</p>'
+    +'<p class="muted small" style="margin:4px 0 6px">Every pin, in order — even “at home” pins with no GPS. Tap a card to open it.</p>'
+    +'<div id="laneWrap"></div>'
+    +'<div class="lane-line"><i id="laneProg" style="width:35%"></i></div>'
+    +'<button class="btn btn-blue" onclick="openPin()">'+(userPlan!=="pro"&&memories.length>=10?"🔒 Free Limit Reached (10/10) - Go Pro to Add More":"+ Drop Memory Pin")+'</button>'
+    +'</div>'
+    +'<div class="card"><h3 style="margin:0 0 8px">Your Memories</h3><input id="q" placeholder="Search place, activity, people..." oninput="renderList()"><div id="list" style="margin-top:12px"></div></div>';
   }
   if(tab=="timeline"){
     let list=memories.filter(m=>timelineFilter=="all"||(timelineFilter=="photos"&&m.photo)||(timelineFilter=="fav"&&m.favorite));
-    body='<div class="card"><h2 style="margin:0">Timeline</h2><p class="muted small">Chronological stream.</p><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="pill '+(timelineFilter=="all"?"active":"")+'" onclick="setTF(\'all\')">All Pins</button><button class="pill '+(timelineFilter=="photos"?"active":"")+'" onclick="setTF(\'photos\')">Photos</button><button class="pill pink '+(timelineFilter=="fav"?"active":"")+'" onclick="setTF(\'fav\')">Favorites</button></div></div>'+(list.length?list.map(cardHTML).join(""):'<div class="card center muted">No memories in this filter yet.</div>');
+    body='<div class="card card-neon"><h2 style="margin:0">Timeline</h2><p class="muted small">Chronological stream.</p><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="pill '+(timelineFilter=="all"?"active":"")+'" onclick="setTF(\'all\')">All Pins</button><button class="pill '+(timelineFilter=="photos"?"active":"")+'" onclick="setTF(\'photos\')">Photos</button><button class="pill pink '+(timelineFilter=="fav"?"active":"")+'" onclick="setTF(\'fav\')">Favorites</button></div></div>'+(list.length?list.map(cardHTML).join(""):'<div class="card center muted">No memories in this filter yet.</div>');
   }
   if(tab=="digitize"){
     let isPro=(userPlan==="pro");
     if(!isPro){
-      body='<div class="card" style="border-color:#FFB800"><p class="small" style="color:#FFB800;font-weight:900;letter-spacing:.15em;margin:0">🔒 PRO FEATURE - PAYWALL</p><h2 style="margin:6px 0">Digitize <span style="color:#FF1E8A">VHS Tapes</span></h2><p class="muted small">This is the paid feature. Everything else is free. Digitize is locked to your account, so your tapes stay in <b style="color:#fff">your</b> vault only.</p><div style="background:#121313;border:2px solid #080909;border-radius:14px;padding:12px;margin:10px 0"><p style="margin:0;font-weight:900">How it works:</p><p class="small muted" style="margin:6px 0">1. Plug your VCR into your phone with an A/V to USB adapter + USB-C OTG<br>2. Press <b style="color:#fff">Connect Feed</b> - see your tape live<br>3. Press <b style="color:#FF1E8A">● Record</b><br>4. <b style="color:#fff">Stop &amp; Save</b> - clip saves to your phone + record saves to your account</p></div><button class="btn btn-pink" onclick="unlockPro()">Unlock Digitize - Go Pro</button><button class="btn btn-dark" style="margin-top:8px" onclick="restorePro()">I Already Paid - Restore Purchase</button><p class="muted small center" style="margin-top:10px">Signed in as '+esc(user.email||"")+' - Plan: FREE</p><p class="small muted center">Pro requires payment. Wire Stripe / Play Billing before launch - this button will not unlock until checkout is live.</p></div><div class="card"><h3 style="margin:0">What you need</h3><p class="small muted">VCR + RCA cables (yellow / white / red) + UVC AV-to-USB capture stick + USB-C OTG adapter. No computer needed.</p></div>';
+      body='<div class="card card-neon"><p class="small" style="color:#FFB800;font-weight:900;letter-spacing:.15em;margin:0;text-shadow:0 0 10px rgba(255,184,0,.6)">🔒 PRO FEATURE - PAYWALL</p><h2 style="margin:6px 0">Digitize <span class="glow-pink">VHS Tapes</span></h2><p class="muted small">This is the paid feature. Everything else is free. Digitize is locked to your account, so your tapes stay in <b style="color:#fff">your</b> vault only.</p><div style="background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin:12px 0"><p style="margin:0;font-weight:900">How it works:</p><p class="small muted" style="margin:6px 0;line-height:1.5">1. Plug your VCR into your phone with an A/V to USB adapter + USB-C OTG<br>2. Press <b style="color:#fff">Connect Feed</b> - see your tape live<br>3. Press <b class="glow-pink">● Record</b><br>4. <b style="color:#fff">Stop &amp; Save</b> - clip saves to your phone + record saves to your account</p></div><button class="btn btn-pink" onclick="unlockPro()">Unlock Digitize - Go Pro</button><button class="btn btn-dark" style="margin-top:8px" onclick="restorePro()">I Already Paid - Restore Purchase</button><p class="muted small center" style="margin-top:10px">Signed in as '+esc(user.email||"")+' - Plan: FREE</p><p class="small muted center">Pro requires payment. Wire Stripe / Play Billing before launch - this button will not unlock until checkout is live.</p></div><div class="card"><h3 style="margin:0">What you need</h3><p class="small muted">VCR + RCA cables (yellow / white / red) + UVC AV-to-USB capture stick + USB-C OTG adapter. No computer needed.</p></div>';
     } else {
-      body='<div class="card"><p class="small" style="color:#00FF88;font-weight:900;letter-spacing:.15em;margin:0">✓ PRO UNLOCKED - YOUR VAULT ONLY</p><h2 style="margin:6px 0">Digitize <span style="color:#FF1E8A">VHS Tapes</span></h2><p class="muted small">Signed in as '+esc(user.email||"")+'</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><span class="pill active">Step 1: Plug In</span><span class="pill '+(usbStream?"active":"")+'">Step 2: Connect</span><span class="pill pink '+(isRecording?"active":"")+'">Step 3: Record</span></div><p class="small"><b>Step 1 - Plug in:</b> VCR RCA out -&gt; AV-to-USB -&gt; USB-C OTG -&gt; phone. Press Play on VCR.</p><label>Step 2 - Video Input Source</label><select id="usbCam"></select><div class="row" style="margin-top:10px"><button class="btn btn-dark" onclick="scanUsb()">Scan USB</button><button class="btn btn-blue" onclick="startUsb()">Connect Feed</button></div><div class="vhs-screen" style="margin-top:12px;border:2px solid #080909;border-radius:16px;overflow:hidden;background:#000;position:relative"><div class="vhs-hud"><span>'+(isRecording?"● REC - RECORDING":"AV-IN ▶ - PREVIEW")+'</span><span>SP / NTSC</span></div><video id="vhsPreview" autoplay playsinline muted style="width:100%;min-height:215px;display:block;background:#080909"></video></div><p class="small muted" style="margin-top:8px">If you see your VCR playing here, you are connected. If black, tap Scan USB again.</p><div class="row" style="margin-top:10px"><button class="btn btn-pink" onclick="startVhsRec()" '+(isRecording||!usbStream?"disabled":"")+'>● Record Tape</button><button class="btn btn-dark" onclick="stopVhsRec()" '+(!isRecording?"disabled":"")+'>■ Stop &amp; Save</button></div><button class="btn btn-blue" style="margin-top:8px" onclick="snapVhsToPin()">Snap Frame to Mapory Pin</button>'+(err?'<p style="color:#FF1E8A;margin-top:8px" class="small">'+esc(err)+'</p>':"")+(msg?'<p style="color:#00F0FF;margin-top:8px" class="small">'+esc(msg)+'</p>':"")+'</div><div class="card"><h3 style="margin:0">Your Saved Tapes ('+vhsTapes.length+')</h3><p class="muted small">Only yours - filtered by your account.</p>'+(vhsTapes.length?vhsTapes.map(x=>'<div style="border:2px solid #080909;border-radius:12px;padding:10px;margin-bottom:8px"><b>'+esc(x.title||"VHS Tape")+'</b><p class="muted small" style="margin:2px 0">'+esc(x.createdAt||"")+'</p></div>').join(""):'<p class="muted small">No tapes saved yet. Record your first one above.</p>')+'</div>';
+      body='<div class="card card-neon"><p class="small" style="color:#00FF88;font-weight:900;letter-spacing:.15em;margin:0;text-shadow:0 0 10px rgba(0,255,136,.6)">✓ PRO UNLOCKED - YOUR VAULT ONLY</p><h2 style="margin:6px 0">Digitize <span class="glow-pink">VHS Tapes</span></h2><p class="muted small">Signed in as '+esc(user.email||"")+'</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><span class="pill active">Step 1: Plug In</span><span class="pill '+(usbStream?"active":"")+'">Step 2: Connect</span><span class="pill pink '+(isRecording?"active":"")+'">Step 3: Record</span></div><p class="small"><b>Step 1 - Plug in:</b> VCR RCA out -&gt; AV-to-USB -&gt; USB-C OTG -&gt; phone. Press Play on VCR.</p><label>Step 2 - Video Input Source</label><select id="usbCam"></select><div class="row" style="margin-top:10px"><button class="btn btn-dark" onclick="scanUsb()">Scan USB</button><button class="btn btn-blue" onclick="startUsb()">Connect Feed</button></div><div class="vhs-screen" style="margin-top:12px;border-radius:16px;overflow:hidden;background:#000;position:relative"><div class="vhs-hud"><span>'+(isRecording?"● REC - RECORDING":"AV-IN ▶ - PREVIEW")+'</span><span>SP / NTSC</span></div><video id="vhsPreview" autoplay playsinline muted style="width:100%;min-height:215px;display:block;background:#080909"></video></div><p class="small muted" style="margin-top:8px">If you see your VCR playing here, you are connected. If black, tap Scan USB again.</p><div class="row" style="margin-top:10px"><button class="btn btn-pink" onclick="startVhsRec()" '+(isRecording||!usbStream?"disabled":"")+'>● Record Tape</button><button class="btn btn-dark" onclick="stopVhsRec()" '+(!isRecording?"disabled":"")+'>■ Stop &amp; Save</button></div><button class="btn btn-blue" style="margin-top:8px" onclick="snapVhsToPin()">Snap Frame to Mapory Pin</button>'+(err?'<p style="color:#FF1E8A;margin-top:8px" class="small">'+esc(err)+'</p>':"")+(msg?'<p style="color:#00F0FF;margin-top:8px" class="small">'+esc(msg)+'</p>':"")+'</div><div class="card"><h3 style="margin:0">Your Saved Tapes ('+vhsTapes.length+')</h3><p class="muted small">Only yours - filtered by your account.</p>'+(vhsTapes.length?vhsTapes.map(x=>'<div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;margin-bottom:8px"><b>'+esc(x.title||"VHS Tape")+'</b><p class="muted small" style="margin:2px 0">'+esc(x.createdAt||"")+'</p></div>').join(""):'<p class="muted small">No tapes saved yet. Record your first one above.</p>')+'</div>';
     }
   }
   if(tab=="rewind"){
     let sorted=[...memories].sort((a,b)=>String(a.dateTime).localeCompare(String(b.dateTime)));
     let cur=sorted[rewindIdx]||null;
-    body='<div class="card"><h2 style="margin:0">Rewind <span class="live">● LIVE</span></h2><p class="muted small">Auto-playing flashback reel.</p>'+(cur?'<div style="border:2px solid #080909;border-radius:18px;overflow:hidden;text-align:center;background:'+(cur.scene||"linear-gradient(135deg,#FF1E8A,#00F0FF)")+'">'+(cur.photo?'<img src="'+cur.photo+'" style="width:100%;height:220px;object-fit:cover;display:block">':"")+'<div style="padding:20px"><b>'+esc(cur.title)+'</b><div class="small">'+esc(cur.place)+' - '+fmt(cur.dateTime)+'</div></div></div><div class="row" style="margin-top:10px"><button class="btn btn-dark" onclick="rewindPrev()">Prev</button><button class="btn btn-blue" onclick="rewindNext()">Next</button></div>':'<p class="muted">No memories yet - drop your first pin.</p>')+'</div>';
+    body='<div class="card card-neon"><h2 style="margin:0">Rewind <span class="live">● LIVE</span></h2><p class="muted small">Auto-playing flashback reel.</p>'+(cur?'<div style="border:1px solid rgba(255,255,255,.2);border-radius:20px;overflow:hidden;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.5);background:'+(cur.scene||"linear-gradient(135deg,#FF1E8A,#00F0FF)")+'">'+(cur.photo?'<img src="'+cur.photo+'" style="width:100%;height:220px;object-fit:cover;display:block">':"")+'<div style="padding:20px;background:rgba(12,14,18,.75);backdrop-filter:blur(10px)"><b>'+esc(cur.title)+'</b><div class="small">'+esc(cur.place)+' - '+fmt(cur.dateTime)+'</div></div></div><div class="row" style="margin-top:12px"><button class="btn btn-dark" onclick="rewindPrev()">Prev</button><button class="btn btn-blue" onclick="rewindNext()">Next</button></div>':'<p class="muted">No memories yet - drop your first pin.</p>')+'</div>';
   }
   if(tab=="share"){
     let m=memories.find(x=>x.id==shareId)||memories[0];
-    body='<div class="card center"><h2 style="margin:0">Share</h2><p class="muted small">Share a memory without making your vault public. What you copy is what posts — no Privacy line, no internal settings.</p>'+(m?'<div style="background:linear-gradient(135deg,#FF1E8A,#6A2BFF 55%,#00F0FF);border-radius:18px;padding:14px">'+(m.photo?'<img src="'+m.photo+'" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:10px">':"")+'<div style="background:rgba(18,19,19,.88);border-radius:14px;padding:12px"><b>'+esc(m.title)+'</b><p class="small muted">'+esc(m.place)+' - '+fmt(m.dateTime)+'</p><p class="small">'+esc(m.story||"")+'</p></div></div><button class="btn btn-blue" style="margin-top:10px" onclick="copyText(\''+m.id+'\')">Copy Share Text</button><button class="btn btn-pink" style="margin-top:8px" onclick="downloadShareImage(\\\'\'+m.id+\'\\\')">⬇ Download Share Image (for Facebook)</button><button class="btn btn-dark" style="margin-top:8px" onclick="shareImage(\\\'\'+m.id+\'\\\')">📤 Share Image</button><p class="muted small" style="margin-top:8px">Text alone has no photo — Facebook needs an image file. Use Download Share Image, then upload that PNG to your Facebook post.</p>':'<p class="muted">No memories to share yet.</p>')+(msg?'<p style="color:#00F0FF" class="small">'+esc(msg)+'</p>':"")+'</div>';
+    body='<div class="card card-neon center"><h2 style="margin:0">Share</h2><p class="muted small">Share a memory without making your vault public. What you copy is what posts — no Privacy line, no internal settings.</p>'+(m?'<div style="background:linear-gradient(135deg,#FF1E8A,#6A2BFF 55%,#00F0FF);border-radius:20px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.5)">'+(m.photo?'<img src="'+m.photo+'" style="width:100%;height:200px;object-fit:cover;border-radius:14px;margin-bottom:10px">':"")+'<div style="background:rgba(16,18,22,.88);backdrop-filter:blur(12px);border-radius:16px;padding:14px"><b>'+esc(m.title)+'</b><p class="small muted">'+esc(m.place)+' - '+fmt(m.dateTime)+'</p><p class="small">'+esc(m.story||"")+'</p></div></div><button class="btn btn-blue" style="margin-top:12px" onclick="copyText(\''+m.id+'\')">Copy Share Text</button><button class="btn btn-pink" style="margin-top:8px" onclick="downloadShareImage(\''+m.id+'\')">⬇ Download Share Image (for Facebook)</button><button class="btn btn-dark" style="margin-top:8px" onclick="shareImage(\''+m.id+'\')">📤 Share Image</button><p class="muted small" style="margin-top:10px">Text alone has no photo — Facebook needs an image file. Use Download Share Image, then upload that PNG to your Facebook post.</p>':'<p class="muted">No memories to share yet.</p>')+(msg?'<p class="glow-cyan small">'+esc(msg)+'</p>':"")+'</div>';
   }
   if(tab=="about"){
-    body='<div class="card center"><div class="emblem" style="width:72px;height:72px;margin:0 auto"><b style="width:34px;height:34px;font-size:18px">◉</b></div><h2>Map<span style="color:#FF1E8A">ories</span></h2><p style="color:#00F0FF;font-weight:800">Pin Your Moments in Time</p><p class="muted small">A private memory-mapping scrapbook. Pin trips, hangouts, and everyday moments on your Memory Lane timeline. No public feed, no followers.</p></div><div class="card"><h3 style="margin:0">How it works</h3><p class="small muted">1. Drop a pin or digitize a VHS tape - 2. Add photo / scene / story - 3. Rewind, share, or keep it private.</p><p class="small muted">Your memories, tapes, and plan are saved to your private account only.</p></div>';
+    body='<div class="card card-neon center"><div class="emblem" style="width:72px;height:72px;margin:0 auto"><b style="width:34px;height:34px;font-size:18px">◉</b></div><h2>Map<span class="glow-pink">ories</span></h2><p class="glow-cyan" style="font-weight:800">Pin Your Moments in Time</p><p class="muted small">A private memory-mapping scrapbook. Pin trips, hangouts, and everyday moments on your Memory Lane timeline. No public feed, no followers.</p></div><div class="card"><h3 style="margin:0">How it works</h3><p class="small muted">1. Drop a pin or digitize a VHS tape - 2. Add photo / scene / story - 3. Rewind, share, or keep it private.</p><p class="small muted">Your memories, tapes, and plan are saved to your private account only.</p></div>';
   }
   if(tab=="login"){
-    body='<div class="card"><h2 style="margin:0">Account</h2><p class="muted small">Signed in as '+esc(user.email||"")+'</p><p class="small">Plan: <b>'+(userPlan==="pro"?"PRO - Digitize Unlocked":"FREE")+'</b></p><button class="btn btn-dark" onclick="logout()">Log Out</button><button class="btn btn-blue" style="margin-top:8px" onclick="setTab(\'dashboard\')">Back to Dashboard</button></div>';
+    body='<div class="card card-neon"><h2 style="margin:0">Account</h2><p class="muted small">Signed in as '+esc(user.email||"")+'</p><p class="small">Plan: <b>'+(userPlan==="pro"?"PRO - Digitize Unlocked":"FREE")+'</b></p><button class="btn btn-dark" onclick="logout()">Log Out</button><button class="btn btn-blue" style="margin-top:8px" onclick="setTab(\'dashboard\')">Back to Dashboard</button></div>';
   }
-  el.innerHTML='<header><button class="hamburger" onclick="toggleDrawer()">☰</button><div style="display:flex;gap:9px;align-items:center;cursor:pointer" onclick="setTab(\'dashboard\')"><div class="emblem"><b>◉</b></div><div><div style="font-size:19px;font-weight:900;white-space:nowrap">Map<span style="color:#FF1E8A">ories</span></div><div style="font-size:10px;color:#00F0FF;font-weight:800;letter-spacing:.12em;white-space:nowrap">PIN YOUR MOMENTS</div></div></div><div style="width:44px"></div></header><main>'+body+'</main>'+drawerHTML()+'<div class="modal" id="pinModal"><div class="sheet"><div style="display:flex;justify-content:space-between"><h2 style="margin:0">'+(editing?"Edit Pin":"Drop Memory Pin")+'</h2><button class="pill" onclick="closePin()">Close</button></div>'+(err?'<p style="color:#FF1E8A">'+esc(err)+'</p>':"")+'<label style="display:block;margin-top:12px">Title *</label><input id="f-title" value="'+esc(form.title)+'"><label style="display:block;margin-top:10px">Place *</label><input id="f-place" value="'+esc(form.place)+'"><label style="display:block;margin-top:12px">Real Image Upload</label><input type="file" accept="image/*" onchange="upPhoto(event)">'+(form.photo?'<img src="'+form.photo+'" style="width:100%;height:130px;object-fit:cover;border-radius:12px;margin-top:8px">':"")+'<div class="row" style="margin-top:10px"><div><label>Date &amp; Time</label><input type="datetime-local" id="f-dt" value="'+esc(form.dateTime)+'"></div><div><label>Temp</label><input id="f-temp" value="'+esc(form.temp)+'"></div></div><label style="display:block;margin-top:10px">Weather</label><select id="f-weather">'+["Sunny","Partly Cloudy","Cloudy","Rainy","Stormy","Snowy","Clear Night"].map(w=>'<option '+(form.weather==w?"selected":"")+'>'+w+'</option>').join("")+'</select><label style="display:block;margin-top:10px">Who you were with</label><input id="f-comp" value="'+esc(form.companions)+'"><label style="display:block;margin-top:10px">Story</label><textarea id="f-story" rows="3">'+esc(form.story)+'</textarea><label style="display:block;margin-top:10px"><input type="checkbox" id="f-fav" '+(form.favorite?"checked":"")+' style="width:auto"> Favorite</label><button class="btn btn-pink" style="margin-top:14px" onclick="savePin()">Save Memory</button></div></div>';
+
+  el.innerHTML='<header><button class="hamburger" onclick="toggleDrawer()">☰</button><div style="display:flex;gap:10px;align-items:center;cursor:pointer" onclick="setTab(\'dashboard\')"><div class="emblem"><b>◉</b></div><div><div style="font-size:21px;font-weight:900;white-space:nowrap">Map<span class="glow-pink">ories</span></div><div class="glow-cyan" style="font-size:10px;font-weight:800;letter-spacing:.12em;white-space:nowrap">PIN YOUR MOMENTS</div></div></div><div style="width:44px"></div></header><main>'+body+'</main>'+drawerHTML()+'<div class="modal" id="pinModal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">'+(editing?"Edit Pin":"Drop Memory Pin")+'</h2><button class="pill" onclick="closePin()">Close</button></div>'+(err?'<p class="glow-pink">'+esc(err)+'</p>':"")+'<label style="display:block;margin-top:12px">Title *</label><input id="f-title" value="'+esc(form.title)+'"><label style="display:block;margin-top:10px">Place *</label><input id="f-place" value="'+esc(form.place)+'"><label style="display:block;margin-top:12px">Real Image Upload</label><input type="file" accept="image/*" onchange="upPhoto(event)">'+(form.photo?'<img src="'+form.photo+'" style="width:100%;height:130px;object-fit:cover;border-radius:14px;margin-top:8px">':"")+'<div class="row" style="margin-top:10px"><div><label>Date &amp; Time</label><input type="datetime-local" id="f-dt" value="'+esc(form.dateTime)+'"></div><div><label>Temp</label><input id="f-temp" value="'+esc(form.temp)+'"></div></div><label style="display:block;margin-top:10px">Weather</label><select id="f-weather">'+["Sunny","Partly Cloudy","Cloudy","Rainy","Stormy","Snowy","Clear Night"].map(w=>'<option '+(form.weather==w?"selected":"")+'>'+w+'</option>').join("")+'</select><label style="display:block;margin-top:10px">Who you were with</label><input id="f-comp" value="'+esc(form.companions)+'"><label style="display:block;margin-top:10px">Story</label><textarea id="f-story" rows="3">'+esc(form.story)+'</textarea><label style="display:block;margin-top:10px"><input type="checkbox" id="f-fav" '+(form.favorite?"checked":"")+' style="width:auto"> Favorite</label><button class="btn btn-pink" style="margin-top:14px" onclick="savePin()">Save Memory</button></div></div>';
+
   if(tab=="dashboard"&&user){setTimeout(renderLane,60);setTimeout(renderList,80)}
   if(tab=="digitize"&&user){setTimeout(()=>{scanUsb();const v=document.getElementById("vhsPreview");if(v&&usbStream){v.srcObject=usbStream;v.play().catch(()=>{});}},80)}
 }
+
 let laneIdx=0,laneTimer=null,lanePlaying=false;
-function renderLane(){let w=document.getElementById("laneWrap");if(!w)return;let sorted=[...memories].sort((a,b)=>String(a.dateTime).localeCompare(String(b.dateTime)));if(!sorted.length){w.innerHTML='<p class="muted center" style="padding:14px">No memories yet. Drop your first pin.</p>';return;}w.innerHTML='<div class="lane" id="lane">'+sorted.map((m,i)=>'<div class="lane-card '+(i===laneIdx?"now":"")+'" onclick="viewPin(\''+m.id+'\')">'+(m.photo?'<img src="'+m.photo+'" style="width:100%;height:90px;object-fit:cover;display:block">':'<div style="height:90px;background:'+(m.scene||"linear-gradient(135deg,#FF1E8A,#00F0FF)")+'"></div>')+'<div style="padding:10px"><div class="lane-dot" style="background:'+(m.color||"#00F0FF")+'"></div><b style="font-size:13px;display:block;margin-top:6px">'+esc(m.title)+'</b><div class="muted small">'+esc(m.place||"")+'</div><div class="small" style="color:#00F0FF">'+fmt(m.dateTime)+'</div></div></div>').join("")+'</div>';let prog=document.getElementById("laneProg");if(prog&&sorted.length)prog.style.width=Math.round(((laneIdx+1)/sorted.length)*100)+'%';let cur=document.querySelectorAll(".lane-card")[laneIdx];if(cur)cur.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});}
+function renderLane(){
+  let w=document.getElementById("laneWrap");if(!w)return;
+  let sorted=[...memories].sort((a,b)=>String(a.dateTime).localeCompare(String(b.dateTime)));
+  if(!sorted.length){w.innerHTML='<p class="muted center" style="padding:14px">No memories yet. Drop your first pin.</p>';return;}
+  w.innerHTML='<div class="lane" id="lane">'+sorted.map((m,i)=>{
+    let pinColor = m.color || (i%2===0 ? "#FFB800" : "#00F0FF");
+    return '<div class="lane-card '+(i===laneIdx?"now":"")+'" onclick="viewPin(\''+m.id+'\')">'
+      +(m.photo?'<img src="'+m.photo+'" style="width:100%;height:96px;object-fit:cover;display:block">':'<div style="height:96px;background:'+(m.scene||"linear-gradient(135deg,#FF1E8A,#00F0FF)")+'"></div>')
+      +'<div style="padding:0 12px 12px">'
+      +'<div class="pin-3d" style="background:'+pinColor+';color:'+pinColor+'"></div>'
+      +'<b style="font-size:15px;display:block;margin-top:2px;line-height:1.25">'+esc(m.title)+'</b>'
+      +'<div class="muted small" style="margin-top:2px">'+esc(m.place||"")+'</div>'
+      +'<div class="small glow-cyan" style="margin-top:3px;font-weight:700">'+fmt(m.dateTime)+'</div>'
+      +'</div></div>';
+  }).join("")+'</div>';
+  let prog=document.getElementById("laneProg");
+  if(prog&&sorted.length)prog.style.width=Math.round(((laneIdx+1)/sorted.length)*100)+'%';
+  let cur=document.querySelectorAll(".lane-card")[laneIdx];
+  if(cur)cur.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
+}
+
 let laneGridIdx=0,laneGridTimer=null,laneGridPlaying=false;
-window.openLaneGrid=()=>{let sorted=[...memories].sort((a,b)=>String(a.dateTime).localeCompare(String(b.dateTime)));if(!sorted.length){alert("No memories yet. Drop your first pin.");return;}laneGridIdx=0;let old=document.getElementById("laneGridModal");if(old)old.remove();let mm=document.createElement("div");mm.id="laneGridModal";mm.style.cssText="position:fixed;inset:0;background:rgba(3,4,8,.88);backdrop-filter:blur(10px);z-index:200;display:flex;padding:14px;overflow-y:auto";mm.innerHTML='<div style="width:100%;max-width:430px;background:rgba(20,22,24,.92);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:16px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;letter-spacing:.2em;color:#00F0FF;font-weight:900">TIME</div><h2 style="margin:0;font-size:26px;line-height:1">ANIMATION<br><span style="color:#FF1E8A">TIMELINE</span></h2></div><button class="pill" onclick="closeLaneGrid()">✕ Close</button></div><p class="muted small">Your memories, flowing down time. Tap a card to open it.</p><div style="display:flex;gap:8px;margin:12px 0"><button class="btn btn-blue" style="flex:1" id="laneGridPlayBtn" onclick="playLaneGrid()">▶ Play Animation</button><button class="btn btn-dark" style="flex:1" onclick="closeLaneGrid()">Back</button></div><div class="vt-wrap"><div class="vt-line"></div>'+sorted.map((x,i)=>'<div class="vt-row '+(i%2===0?"left":"right")+'"><div class="vt-card" data-idx="'+i+'" onclick="closeLaneGrid();viewPin(\''+x.id+'\')" style="animation-delay:'+(i*0.12)+'s"><div class="vt-time">'+fmt(x.dateTime).toUpperCase()+'</div><b style="font-size:14px;display:block;margin:4px 0">'+esc(x.title)+'</b><div class="muted small">'+esc(x.place||"")+'</div>'+(x.photo?'<img src="'+x.photo+'" style="width:100%;height:90px;object-fit:cover;border-radius:12px;margin-top:8px">':"")+'<div class="small" style="color:#A0A6A8;margin-top:6px">'+esc((x.story||"").slice(0,80))+'</div></div><div class="vt-dot"></div><div class="vt-spacer"></div></div>').join("")+'</div><p class="muted small center" style="margin-top:10px">'+sorted.length+' memories '+(userPlan==="pro"?"- PRO unlimited":"- Free: "+sorted.length+" / 10 pins")+'</p></div>';document.body.appendChild(mm);};
+window.openLaneGrid=()=>{let sorted=[...memories].sort((a,b)=>String(a.dateTime).localeCompare(String(b.dateTime)));if(!sorted.length){alert("No memories yet. Drop your first pin.");return;}laneGridIdx=0;let old=document.getElementById("laneGridModal");if(old)old.remove();let mm=document.createElement("div");mm.id="laneGridModal";mm.style.cssText="position:fixed;inset:0;background:rgba(3,4,8,.88);backdrop-filter:blur(12px);z-index:200;display:flex;padding:14px;overflow-y:auto";mm.innerHTML='<div style="width:100%;max-width:430px;background:rgba(20,22,26,.94);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:16px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 30px rgba(0,240,255,.15)"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="glow-cyan" style="font-size:11px;letter-spacing:.2em;font-weight:900">TIME</div><h2 style="margin:0;font-size:26px;line-height:1">ANIMATION<br><span class="glow-pink">TIMELINE</span></h2></div><button class="pill" onclick="closeLaneGrid()">✕ Close</button></div><p class="muted small">Your memories, flowing down time. Tap a card to open it.</p><div style="display:flex;gap:8px;margin:12px 0"><button class="btn btn-blue" style="flex:1" id="laneGridPlayBtn" onclick="playLaneGrid()">▶ Play Animation</button><button class="btn btn-dark" style="flex:1" onclick="closeLaneGrid()">Back</button></div><div class="vt-wrap"><div class="vt-line"></div>'+sorted.map((x,i)=>'<div class="vt-row '+(i%2===0?"left":"right")+'"><div class="vt-card" data-idx="'+i+'" onclick="closeLaneGrid();viewPin(\''+x.id+'\')" style="animation-delay:'+(i*0.12)+'s"><div class="vt-time">'+fmt(x.dateTime).toUpperCase()+'</div><b style="font-size:14px;display:block;margin:4px 0">'+esc(x.title)+'</b><div class="muted small">'+esc(x.place||"")+'</div>'+(x.photo?'<img src="'+x.photo+'" style="width:100%;height:90px;object-fit:cover;border-radius:12px;margin-top:8px">':"")+'<div class="small" style="color:#A0A6A8;margin-top:6px">'+esc((x.story||"").slice(0,80))+'</div></div><div class="vt-dot"></div><div class="vt-spacer"></div></div>').join("")+'</div><p class="muted small center" style="margin-top:10px">'+sorted.length+' memories '+(userPlan==="pro"?"- PRO unlimited":"- Free: "+sorted.length+" / 10 pins")+'</p></div>';document.body.appendChild(mm);};
 window.closeLaneGrid=()=>{if(laneGridTimer)clearInterval(laneGridTimer);laneGridPlaying=false;document.getElementById("laneGridModal")?.remove();};
 window.playLaneGrid=()=>{let btn=document.getElementById("laneGridPlayBtn");let cards=document.querySelectorAll(".vt-card");if(!cards.length)return;if(laneGridPlaying){clearInterval(laneGridTimer);laneGridPlaying=false;if(btn)btn.textContent="▶ Play Animation";return;}laneGridPlaying=true;if(btn)btn.textContent="⏸ Pause";laneGridTimer=setInterval(()=>{cards.forEach(c=>c.classList.remove("now"));laneGridIdx=(laneGridIdx+1)%cards.length;let cur=cards[laneGridIdx];if(cur){cur.classList.add("now");cur.scrollIntoView({behavior:"smooth",block:"center"});}},1800);};
 window.playLane=()=>{openLaneGrid();};
@@ -177,16 +463,13 @@ window.copyText=async id=>{let m=memories.find(x=>x.id==id);if(!m)return;try{let
 window.makeShareCanvas=async (m)=>{
   let c=document.createElement("canvas");c.width=1080;c.height=1350;let x=c.getContext("2d");
   let g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#FF1E8A");g.addColorStop(.5,"#6A2BFF");g.addColorStop(1,"#00F0FF");x.fillStyle=g;x.fillRect(0,0,1080,1350);
-  // photo area
   let img=null;
   if(m.photo){try{img=await new Promise((res,rej)=>{let im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=m.photo;});}catch(e){img=null;}}
   if(img){let iw=img.width,ih=img.height,boxW=1000,boxH=720,boxX=40,boxY=40;let sc=Math.max(boxW/iw,boxH/ih);let dw=iw*sc,dh=ih*sc;x.save();x.beginPath();x.roundRect(boxX,boxY,boxW,boxH,28);x.clip();x.drawImage(img,boxX+(boxW-dw)/2,boxY+(boxH-dh)/2,dw,dh);x.restore();}
   else {x.fillStyle="rgba(0,0,0,.25)";x.beginPath();x.roundRect(40,40,1000,720,28);x.fill();}
-  // glass card
   x.fillStyle="rgba(18,19,19,.92)";x.beginPath();x.roundRect(40,800,1000,510,28);x.fill();
   x.fillStyle="#fff";x.font="900 54px system-ui";x.fillText("Mapories",70,870);
   x.fillStyle="#00F0FF";x.font="800 26px system-ui";x.fillText("PIN YOUR MOMENTS IN TIME",70,905);
-  // title wrapped
   x.fillStyle="#fff";x.font="900 52px system-ui";
   let title=m.title||"";let words=title.split(" ");let lines=[],cur="";words.forEach(w=>{let test=cur?cur+" "+w:w;if(x.measureText(test).width>920&&cur){lines.push(cur);cur=w;}else cur=test;});if(cur)lines.push(cur);lines=lines.slice(0,2);
   let y=970;lines.forEach(l=>{x.fillText(l,70,y);y+=62;});
